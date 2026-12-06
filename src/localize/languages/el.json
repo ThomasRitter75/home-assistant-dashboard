@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Δωμάτιο",
+    "room_card.humidity_target": "Εύρος στόχου {min}–{max} %",
+    "room_card.humidity_too_dry": "Πολύ ξηρό",
+    "room_card.humidity_too_humid": "Πολύ υγρό",
+    "room_card.humidity_in_range": "Εντός εύρους στόχου",
+    "room_card.co2_elevated": "Αυξημένο CO₂",
+    "picker.room_card.name": "Σπίτι: κάρτα δωματίου",
+    "picker.room_card.description": "Θερμοκρασία, υγρασία και CO₂ ενός δωματίου",
+    "room_card.choose_area": "Επιλέξτε περιοχή στον επεξεργαστή της κάρτας.",
+    "editor.area": "Περιοχή",
+    "editor.name": "Όνομα (προαιρετικό)",
+    "editor.temperature": "Αισθητήρας θερμοκρασίας",
+    "editor.humidity": "Αισθητήρας υγρασίας",
+    "editor.co2": "Αισθητήρας CO₂",
+    "editor.humidity_min": "Υγρασία στόχου: ελάχιστο",
+    "editor.humidity_max": "Υγρασία στόχου: μέγιστο",
+    "editor.auto": "Κενό = αυτόματα: {entity}",
+    "editor.auto_none": "Κενό = αυτόματα, αλλά δεν βρέθηκε κατάλληλος αισθητήρας σε αυτή την περιοχή"
+}

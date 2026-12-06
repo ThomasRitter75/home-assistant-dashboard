@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Cameră",
+    "room_card.humidity_target": "Interval țintă {min}–{max} %",
+    "room_card.humidity_too_dry": "Prea uscat",
+    "room_card.humidity_too_humid": "Prea umed",
+    "room_card.humidity_in_range": "În intervalul țintă",
+    "room_card.co2_elevated": "CO₂ ridicat",
+    "picker.room_card.name": "Acasă: card cameră",
+    "picker.room_card.description": "Temperatura, umiditatea și CO₂ dintr-o cameră",
+    "room_card.choose_area": "Alegeți o zonă în editorul cardului.",
+    "editor.area": "Zonă",
+    "editor.name": "Nume (opțional)",
+    "editor.temperature": "Senzor de temperatură",
+    "editor.humidity": "Senzor de umiditate",
+    "editor.co2": "Senzor de CO₂",
+    "editor.humidity_min": "Umiditate țintă: minim",
+    "editor.humidity_max": "Umiditate țintă: maxim",
+    "editor.auto": "Gol = automat: {entity}",
+    "editor.auto_none": "Gol = automat, dar nu s-a găsit niciun senzor potrivit în această zonă"
+}

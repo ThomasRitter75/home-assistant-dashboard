@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "房間",
+    "room_card.humidity_target": "目標範圍 {min}–{max} %",
+    "room_card.humidity_too_dry": "過於乾燥",
+    "room_card.humidity_too_humid": "過於潮濕",
+    "room_card.humidity_in_range": "在目標範圍內",
+    "room_card.co2_elevated": "CO₂ 偏高",
+    "picker.room_card.name": "家：房間卡片",
+    "picker.room_card.description": "房間的溫度、濕度與 CO₂",
+    "room_card.choose_area": "請在卡片編輯器中選擇區域。",
+    "editor.area": "區域",
+    "editor.name": "名稱（選填）",
+    "editor.temperature": "溫度感測器",
+    "editor.humidity": "濕度感測器",
+    "editor.co2": "CO₂ 感測器",
+    "editor.humidity_min": "目標濕度：最小值",
+    "editor.humidity_max": "目標濕度：最大值",
+    "editor.auto": "留空 = 自動：{entity}",
+    "editor.auto_none": "留空 = 自動，但此區域中找不到符合的感測器"
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>HomeAssistant Dashboard – preview</title>
+        <style>
+            body {
+                margin: 0;
+                background: #f3f4f6;
+                font-family: Inter, system-ui, sans-serif;
+                color: #16191f;
+            }
+            header {
+                padding: 20px 24px 8px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 12px 24px;
+                align-items: end;
+            }
+            h1 {
+                margin: 0;
+                font-size: 22px;
+            }
+            p {
+                margin: 4px 0 0;
+                color: #5c6370;
+                font-size: 14px;
+            }
+            label {
+                font-size: 14px;
+                color: #5c6370;
+            }
+            select {
+                font: inherit;
+                padding: 6px 8px;
+                border-radius: 8px;
+                border: 1px solid #e2e5ea;
+                min-height: 36px;
+            }
+            #grid {
+                display: grid;
+                gap: 16px;
+                padding: 16px 24px 32px;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                max-width: 2600px;
+            }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div>
+                <h1 id="title">HomeAssistant Dashboard – preview</h1>
+                <p>
+                    Test data, no Home Assistant. One room card per test area, as you would add them
+                    in Home Assistant.
+                </p>
+            </div>
+            <label
+                >Language
+                <select id="lang"></select>
+            </label>
+        </header>
+        <div id="grid"></div>
+        <script type="module">
+            import "../dist/ha-dashboard.js";
+            import { mockHass } from "./mock-hass.js";
+
+            const languages = [
+                "en",
+                "de",
+                "fr",
+                "es",
+                "it",
+                "nl",
+                "pt",
+                "pt-BR",
+                "pl",
+                "cs",
+                "sk",
+                "hu",
+                "ro",
+                "bg",
+                "ru",
+                "uk",
+                "el",
+                "tr",
+                "sv",
+                "da",
+                "nb",
+                "fi",
+                "ja",
+                "ko",
+                "zh-Hans",
+                "zh-Hant",
+                "ar",
+                "hi",
+                "id",
+                "vi",
+            ];
+            const rightToLeft = ["ar"];
+            const select = document.getElementById("lang");
+            const initial = new URLSearchParams(location.search).get("lang") ?? "en";
+            for (const language of languages) {
+                select.append(new Option(language, language, false, language === initial));
+            }
+
+            function render(language) {
+                const hass = mockHass(language);
+                document.documentElement.lang = language;
+                document.documentElement.dir = rightToLeft.includes(language) ? "rtl" : "ltr";
+                const grid = document.getElementById("grid");
+                grid.replaceChildren();
+                for (const area of ["living_room", "bedroom", "bathroom"]) {
+                    const cardConfig = { type: "custom:ha-dashboard-room-card", area };
+                    const card = document.createElement("ha-dashboard-room-card");
+                    card.setConfig(cardConfig);
+                    card.hass = hass;
+                    grid.append(card);
+                }
+            }
+
+            select.addEventListener("change", () => {
+                history.replaceState(null, "", `?lang=${select.value}`);
+                render(select.value);
+            });
+            render(initial);
+        </script>
+    </body>
+</html>

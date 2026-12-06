@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Pièce",
+    "room_card.humidity_target": "Plage cible {min}–{max} %",
+    "room_card.humidity_too_dry": "Trop sec",
+    "room_card.humidity_too_humid": "Trop humide",
+    "room_card.humidity_in_range": "Dans la plage cible",
+    "room_card.co2_elevated": "CO₂ élevé",
+    "picker.room_card.name": "Maison : carte de pièce",
+    "picker.room_card.description": "Température, humidité et CO₂ d'une pièce",
+    "room_card.choose_area": "Choisissez une pièce dans l'éditeur de carte.",
+    "editor.area": "Pièce",
+    "editor.name": "Nom (facultatif)",
+    "editor.temperature": "Capteur de température",
+    "editor.humidity": "Capteur d'humidité",
+    "editor.co2": "Capteur de CO₂",
+    "editor.humidity_min": "Humidité cible : minimum",
+    "editor.humidity_max": "Humidité cible : maximum",
+    "editor.auto": "Vide = automatique : {entity}",
+    "editor.auto_none": "Vide = automatique, mais aucun capteur adapté trouvé dans cette pièce"
+}

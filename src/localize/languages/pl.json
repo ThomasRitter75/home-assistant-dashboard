@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Pomieszczenie",
+    "room_card.humidity_target": "Zakres docelowy {min}–{max} %",
+    "room_card.humidity_too_dry": "Zbyt sucho",
+    "room_card.humidity_too_humid": "Zbyt wilgotno",
+    "room_card.humidity_in_range": "W zakresie docelowym",
+    "room_card.co2_elevated": "Podwyższone CO₂",
+    "picker.room_card.name": "Dom: karta pomieszczenia",
+    "picker.room_card.description": "Temperatura, wilgotność i CO₂ pomieszczenia",
+    "room_card.choose_area": "Wybierz obszar w edytorze karty.",
+    "editor.area": "Obszar",
+    "editor.name": "Nazwa (opcjonalnie)",
+    "editor.temperature": "Czujnik temperatury",
+    "editor.humidity": "Czujnik wilgotności",
+    "editor.co2": "Czujnik CO₂",
+    "editor.humidity_min": "Docelowa wilgotność: minimum",
+    "editor.humidity_max": "Docelowa wilgotność: maksimum",
+    "editor.auto": "Puste = automatycznie: {entity}",
+    "editor.auto_none": "Puste = automatycznie, ale w tym obszarze nie znaleziono pasującego czujnika"
+}

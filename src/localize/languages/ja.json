@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "部屋",
+    "room_card.humidity_target": "目標範囲 {min}–{max} %",
+    "room_card.humidity_too_dry": "乾燥しすぎ",
+    "room_card.humidity_too_humid": "湿度が高すぎ",
+    "room_card.humidity_in_range": "目標範囲内",
+    "room_card.co2_elevated": "CO₂ 上昇",
+    "picker.room_card.name": "ホーム: 部屋カード",
+    "picker.room_card.description": "部屋の温度・湿度・CO₂",
+    "room_card.choose_area": "カードエディターでエリアを選択してください。",
+    "editor.area": "エリア",
+    "editor.name": "名前 (任意)",
+    "editor.temperature": "温度センサー",
+    "editor.humidity": "湿度センサー",
+    "editor.co2": "CO₂ センサー",
+    "editor.humidity_min": "目標湿度: 最小",
+    "editor.humidity_max": "目標湿度: 最大",
+    "editor.auto": "空欄 = 自動: {entity}",
+    "editor.auto_none": "空欄 = 自動 (このエリアに該当するセンサーがありません)"
+}

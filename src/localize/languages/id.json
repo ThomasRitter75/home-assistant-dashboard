@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Ruangan",
+    "room_card.humidity_target": "Rentang target {min}–{max} %",
+    "room_card.humidity_too_dry": "Terlalu kering",
+    "room_card.humidity_too_humid": "Terlalu lembap",
+    "room_card.humidity_in_range": "Dalam rentang target",
+    "room_card.co2_elevated": "CO₂ tinggi",
+    "picker.room_card.name": "Rumah: kartu ruangan",
+    "picker.room_card.description": "Suhu, kelembapan, dan CO₂ ruangan",
+    "room_card.choose_area": "Pilih area di editor kartu.",
+    "editor.area": "Area",
+    "editor.name": "Nama (opsional)",
+    "editor.temperature": "Sensor suhu",
+    "editor.humidity": "Sensor kelembapan",
+    "editor.co2": "Sensor CO₂",
+    "editor.humidity_min": "Target kelembapan: minimum",
+    "editor.humidity_max": "Target kelembapan: maksimum",
+    "editor.auto": "Kosong = otomatis: {entity}",
+    "editor.auto_none": "Kosong = otomatis, tetapi tidak ada sensor yang cocok di area ini"
+}

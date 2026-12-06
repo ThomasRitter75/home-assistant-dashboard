@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Huone",
+    "room_card.humidity_target": "Tavoitealue {min}–{max} %",
+    "room_card.humidity_too_dry": "Liian kuiva",
+    "room_card.humidity_too_humid": "Liian kostea",
+    "room_card.humidity_in_range": "Tavoitealueella",
+    "room_card.co2_elevated": "Kohonnut CO₂",
+    "picker.room_card.name": "Koti: huonekortti",
+    "picker.room_card.description": "Huoneen lämpötila, kosteus ja CO₂",
+    "room_card.choose_area": "Valitse alue korttieditorissa.",
+    "editor.area": "Alue",
+    "editor.name": "Nimi (valinnainen)",
+    "editor.temperature": "Lämpötila-anturi",
+    "editor.humidity": "Kosteusanturi",
+    "editor.co2": "CO₂-anturi",
+    "editor.humidity_min": "Tavoitekosteus: vähintään",
+    "editor.humidity_max": "Tavoitekosteus: enintään",
+    "editor.auto": "Tyhjä = automaattinen: {entity}",
+    "editor.auto_none": "Tyhjä = automaattinen, mutta alueelta ei löytynyt sopivaa anturia"
+}

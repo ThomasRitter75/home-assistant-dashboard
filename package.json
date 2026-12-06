@@ -1,0 +1,44 @@
+{
+    "name": "home-assistant-dashboard",
+    "version": "0.1.0",
+    "description": "Cards for Home Assistant with a focus on room climate and humidity",
+    "type": "module",
+    "private": true,
+    "license": "MIT",
+    "homepage": "https://github.com/ThomasRitter75/home-assistant-dashboard#readme",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/ThomasRitter75/home-assistant-dashboard.git"
+    },
+    "bugs": {
+        "url": "https://github.com/ThomasRitter75/home-assistant-dashboard/issues"
+    },
+    "scripts": {
+        "build": "rollup -c",
+        "watch": "rollup -c --watch",
+        "typecheck": "tsc --noEmit",
+        "check:i18n": "node scripts/check-i18n.mjs",
+        "prebuild": "node scripts/check-i18n.mjs",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "dev": "rollup -c --watch --environment DEV",
+        "deploy": "scripts/deploy.sh"
+    },
+    "dependencies": {
+        "lit": "^3.2.1"
+    },
+    "devDependencies": {
+        "@rollup/plugin-json": "^6.2.0",
+        "@rollup/plugin-node-resolve": "^15.3.0",
+        "@rollup/plugin-replace": "^6.0.1",
+        "@rollup/plugin-terser": "^0.4.4",
+        "@rollup/plugin-typescript": "^12.1.1",
+        "prettier": "^3.10.2",
+        "rollup": "^4.27.0",
+        "tslib": "^2.8.1",
+        "typescript": "^5.6.3"
+    },
+    "engines": {
+        "node": ">=18"
+    }
+}

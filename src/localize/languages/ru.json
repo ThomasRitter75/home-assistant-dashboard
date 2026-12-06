@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Комната",
+    "room_card.humidity_target": "Целевой диапазон {min}–{max} %",
+    "room_card.humidity_too_dry": "Слишком сухо",
+    "room_card.humidity_too_humid": "Слишком влажно",
+    "room_card.humidity_in_range": "В целевом диапазоне",
+    "room_card.co2_elevated": "Повышенный CO₂",
+    "picker.room_card.name": "Дом: карточка комнаты",
+    "picker.room_card.description": "Температура, влажность и CO₂ в комнате",
+    "room_card.choose_area": "Выберите пространство в редакторе карточки.",
+    "editor.area": "Пространство",
+    "editor.name": "Название (необязательно)",
+    "editor.temperature": "Датчик температуры",
+    "editor.humidity": "Датчик влажности",
+    "editor.co2": "Датчик CO₂",
+    "editor.humidity_min": "Целевая влажность: минимум",
+    "editor.humidity_max": "Целевая влажность: максимум",
+    "editor.auto": "Пусто = автоматически: {entity}",
+    "editor.auto_none": "Пусто = автоматически, но подходящий датчик в этом пространстве не найден"
+}

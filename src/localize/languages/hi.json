@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "कमरा",
+    "room_card.humidity_target": "लक्ष्य सीमा {min}–{max} %",
+    "room_card.humidity_too_dry": "बहुत सूखा",
+    "room_card.humidity_too_humid": "बहुत नम",
+    "room_card.humidity_in_range": "लक्ष्य सीमा में",
+    "room_card.co2_elevated": "CO₂ बढ़ा हुआ",
+    "picker.room_card.name": "घर: कमरा कार्ड",
+    "picker.room_card.description": "किसी कमरे का तापमान, आर्द्रता और CO₂",
+    "room_card.choose_area": "कार्ड संपादक में एक क्षेत्र चुनें।",
+    "editor.area": "क्षेत्र",
+    "editor.name": "नाम (वैकल्पिक)",
+    "editor.temperature": "तापमान सेंसर",
+    "editor.humidity": "आर्द्रता सेंसर",
+    "editor.co2": "CO₂ सेंसर",
+    "editor.humidity_min": "लक्ष्य आर्द्रता: न्यूनतम",
+    "editor.humidity_max": "लक्ष्य आर्द्रता: अधिकतम",
+    "editor.auto": "खाली = स्वचालित: {entity}",
+    "editor.auto_none": "खाली = स्वचालित, लेकिन इस क्षेत्र में कोई उपयुक्त सेंसर नहीं मिला"
+}

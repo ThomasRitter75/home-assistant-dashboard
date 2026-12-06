@@ -1,0 +1,57 @@
+// Minimal types for the parts of the Home Assistant frontend we use.
+// Kept small on purpose instead of depending on an external type library
+
+export interface HassEntityState {
+    entity_id: string;
+    state: string;
+    attributes: Record<string, any>;
+    last_changed: string;
+    last_updated: string;
+}
+
+export interface HassEntityRegistryEntry {
+    entity_id: string;
+    device_id?: string | null;
+    area_id?: string | null;
+    hidden?: boolean;
+    entity_category?: string | null;
+}
+
+export interface HassDeviceRegistryEntry {
+    id: string;
+    area_id?: string | null;
+    name?: string | null;
+}
+
+export interface HassAreaRegistryEntry {
+    area_id: string;
+    name: string;
+    icon?: string | null;
+    floor_id?: string | null;
+}
+
+export interface HomeAssistant {
+    states: Record<string, HassEntityState>;
+    entities: Record<string, HassEntityRegistryEntry>;
+    devices: Record<string, HassDeviceRegistryEntry>;
+    areas: Record<string, HassAreaRegistryEntry>;
+    language: string;
+    /** User profile settings (HA 2023.x+). Preferred over `language`. */
+    locale?: {
+        language: string;
+        number_format?:
+            "language" | "system" | "comma_decimal" | "decimal_comma" | "space_comma" | "none";
+    };
+    themes: { darkMode: boolean };
+    callService(
+        domain: string,
+        service: string,
+        data?: Record<string, unknown>,
+        target?: Record<string, unknown>,
+    ): Promise<unknown>;
+}
+
+export interface LovelaceCardConfig {
+    type: string;
+    [key: string]: unknown;
+}

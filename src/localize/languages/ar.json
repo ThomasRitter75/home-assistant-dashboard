@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "غرفة",
+    "room_card.humidity_target": "النطاق المستهدف {min}–{max} %",
+    "room_card.humidity_too_dry": "جاف جدًا",
+    "room_card.humidity_too_humid": "رطب جدًا",
+    "room_card.humidity_in_range": "ضمن النطاق المستهدف",
+    "room_card.co2_elevated": "ارتفاع ثاني أكسيد الكربون",
+    "picker.room_card.name": "المنزل: بطاقة الغرفة",
+    "picker.room_card.description": "درجة الحرارة والرطوبة وثاني أكسيد الكربون في الغرفة",
+    "room_card.choose_area": "اختر منطقة في محرر البطاقة.",
+    "editor.area": "المنطقة",
+    "editor.name": "الاسم (اختياري)",
+    "editor.temperature": "مستشعر الحرارة",
+    "editor.humidity": "مستشعر الرطوبة",
+    "editor.co2": "مستشعر ثاني أكسيد الكربون",
+    "editor.humidity_min": "الرطوبة المستهدفة: الحد الأدنى",
+    "editor.humidity_max": "الرطوبة المستهدفة: الحد الأقصى",
+    "editor.auto": "فارغ = تلقائي: {entity}",
+    "editor.auto_none": "فارغ = تلقائي، لكن لم يُعثر على مستشعر مناسب في هذه المنطقة"
+}

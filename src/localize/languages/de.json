@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Raum",
+    "room_card.humidity_target": "Zielbereich {min}–{max} %",
+    "room_card.humidity_too_dry": "Zu trocken",
+    "room_card.humidity_too_humid": "Zu feucht",
+    "room_card.humidity_in_range": "Im Zielbereich",
+    "room_card.co2_elevated": "CO₂ erhöht",
+    "picker.room_card.name": "Zu Hause: Raumkarte",
+    "picker.room_card.description": "Temperatur, Luftfeuchte und CO₂ eines Raums",
+    "room_card.choose_area": "Wähle im Karten-Editor einen Bereich.",
+    "editor.area": "Bereich",
+    "editor.name": "Name (optional)",
+    "editor.temperature": "Temperatursensor",
+    "editor.humidity": "Feuchtesensor",
+    "editor.co2": "CO₂-Sensor",
+    "editor.humidity_min": "Zielbereich Luftfeuchte: Minimum",
+    "editor.humidity_max": "Zielbereich Luftfeuchte: Maximum",
+    "editor.auto": "Leer = automatisch: {entity}",
+    "editor.auto_none": "Leer = automatisch, aber in diesem Bereich wurde kein passender Sensor gefunden"
+}

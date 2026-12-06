@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Phòng",
+    "room_card.humidity_target": "Khoảng mục tiêu {min}–{max} %",
+    "room_card.humidity_too_dry": "Quá khô",
+    "room_card.humidity_too_humid": "Quá ẩm",
+    "room_card.humidity_in_range": "Trong khoảng mục tiêu",
+    "room_card.co2_elevated": "CO₂ tăng cao",
+    "picker.room_card.name": "Nhà: thẻ phòng",
+    "picker.room_card.description": "Nhiệt độ, độ ẩm và CO₂ của một phòng",
+    "room_card.choose_area": "Chọn một khu vực trong trình chỉnh sửa thẻ.",
+    "editor.area": "Khu vực",
+    "editor.name": "Tên (tùy chọn)",
+    "editor.temperature": "Cảm biến nhiệt độ",
+    "editor.humidity": "Cảm biến độ ẩm",
+    "editor.co2": "Cảm biến CO₂",
+    "editor.humidity_min": "Độ ẩm mục tiêu: tối thiểu",
+    "editor.humidity_max": "Độ ẩm mục tiêu: tối đa",
+    "editor.auto": "Để trống = tự động: {entity}",
+    "editor.auto_none": "Để trống = tự động, nhưng không tìm thấy cảm biến phù hợp trong khu vực này"
+}
