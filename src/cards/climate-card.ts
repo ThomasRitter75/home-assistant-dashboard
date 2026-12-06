@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing, svg, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areasWithClimateSensors, findAreaSensor } from "../areas";
@@ -17,6 +17,7 @@ import {
     type ValueSource,
 } from "../history";
 import "./climate-card-editor";
+import { openMoreInfo } from "../actions";
 import { placeName, type ClimateCardConfig, type ClimatePlace } from "../climate-places";
 
 type HumidityStatus = "dry" | "humid" | "in-range";
@@ -355,6 +356,28 @@ export class HaDashboardClimateCard extends LitElement {
         return humidity > max ? "humid" : "in-range";
     }
 
+    /**
+     * A current value with its label. With a source it is a button that opens
+     * Home Assistant's detail dialog for that sensor (or weather entity).
+     */
+    private renderReading(
+        source: string | undefined,
+        label: string,
+        value: TemplateResult,
+    ): TemplateResult {
+        const content = html`<span class="label">${label}</span>${value}`;
+        if (!source) {
+            return html`<div class="reading">${content}</div>`;
+        }
+        return html`<button
+            class="reading"
+            title=${t(this.hass, "actions.show_details")}
+            @click=${() => openMoreInfo(this, source)}
+        >
+            ${content}
+        </button>`;
+    }
+
     private format(value: number | undefined | null, digits: number): string {
         return value === undefined || value === null
             ? "–"
@@ -588,22 +611,24 @@ export class HaDashboardClimateCard extends LitElement {
                 aria-labelledby=${places.length > 1 ? `tab-${this.selected}` : nothing}
             >
                 <div class="current">
-                    <div>
-                        <p class="label">${t(hass, "climate_card.humidity")}</p>
-                        <p class="humidity">
-                            ${this.format(humidity, 0)}<span class="unit"
+                    ${this.renderReading(
+                        sources.humidity?.entityId,
+                        t(hass, "climate_card.humidity"),
+                        html`<span class="value humidity"
+                            >${this.format(humidity, 0)}<span class="unit"
                                 >${percentSuffix(hass)}</span
-                            >
-                        </p>
-                    </div>
-                    <div>
-                        <p class="label">${t(hass, "climate_card.temperature")}</p>
-                        <p class="temperature">
-                            ${this.format(temperature, 1)}<span class="unit"
+                            ></span
+                        >`,
+                    )}
+                    ${this.renderReading(
+                        sources.temperature?.entityId,
+                        t(hass, "climate_card.temperature"),
+                        html`<span class="value temperature"
+                            >${this.format(temperature, 1)}<span class="unit"
                                 >&nbsp;<bdi dir="ltr">${unit}</bdi></span
-                            >
-                        </p>
-                    </div>
+                            ></span
+                        >`,
+                    )}
                     ${
                         status
                             ? html`<p class="status ${status}">${t(hass, statusKeys[status])}</p>`
@@ -709,12 +734,25 @@ export class HaDashboardClimateCard extends LitElement {
                 align-items: flex-end;
                 gap: 12px 28px;
             }
+            /* As a button it opens the detail dialog; it looks like plain text,
+               the hover and press overlays reach a little past the text */
+            .reading {
+                margin: -6px -8px;
+                padding: 6px 8px;
+                border: 0;
+                border-radius: var(--hd-radius-xs);
+                background: transparent;
+                color: inherit;
+                font: inherit;
+                text-align: start;
+            }
             .label {
+                display: block;
                 font-size: 12px;
                 color: var(--hd-muted);
             }
-            .humidity,
-            .temperature {
+            .value {
+                display: block;
                 margin-top: 4px;
                 font-family: var(--hd-font-num);
                 font-weight: 500;
@@ -945,18 +983,22 @@ export class HaDashboardClimateCard extends LitElement {
                tab gets none. Hover only with a real pointer, so touch screens keep
                no stuck hover */
             @media (hover: hover) {
-                [role="tab"]:not([aria-selected="true"]):hover {
+                [role="tab"]:not([aria-selected="true"]):hover,
+                button.reading:hover {
                     background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
                 }
             }
-            [role="tab"]:not([aria-selected="true"]):active {
+            [role="tab"]:not([aria-selected="true"]):active,
+            button.reading:active {
                 background-image: linear-gradient(var(--hd-press), var(--hd-press));
             }
             @media (prefers-reduced-motion: no-preference) {
-                [role="tab"]:not([aria-selected="true"]) {
+                [role="tab"]:not([aria-selected="true"]),
+                button.reading {
                     transition: transform 80ms ease-out;
                 }
-                [role="tab"]:not([aria-selected="true"]):active {
+                [role="tab"]:not([aria-selected="true"]):active,
+                button.reading:active {
                     transform: scale(0.97);
                 }
             }

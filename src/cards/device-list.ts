@@ -2,6 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
 import { formatPercent, t, type TranslationKey } from "../localize/localize";
+import { openMoreInfo, tapHold } from "../actions";
 import { bulbIcon, fanFilledIcon, plugIcon, toggleIcon } from "../icons";
 import type { Columns } from "../editor-helpers";
 
@@ -42,7 +43,7 @@ type DeviceKind = "light" | "fan" | "plug" | "toggle";
 
 /**
  * Lights and fans get their own controls. Everything else is plain on/off:
- * a plug for outlet switches, a toggle for other switches and helpers.
+ * a plug for outlet switches, a toggle for all other devices.
  */
 function deviceKind(device: HassEntityState): DeviceKind {
     const entityId = device.entity_id;
@@ -135,8 +136,9 @@ function activeSwatch(light: HassEntityState): Swatch | undefined {
 }
 
 /**
- * List of lights and fans with on/off switches, plus plain switches and
- * toggles if the room card adds them. Controls appear only for
+ * List of lights and fans, plus other on/off entities if the room card adds
+ * them. The icon is the on/off button; holding it opens Home Assistant's
+ * detail dialog. Controls appear only for
  * devices that are on, and only those the device supports. Used inside the
  * room card's popup and in the device list card.
  */
@@ -360,11 +362,26 @@ export class HaDashboardDeviceList extends LitElement {
         const capabilities = kind === "light" ? lightCapabilities(device) : undefined;
         const rgb: number[] | undefined = device.attributes.rgb_color;
         const tint = rgb ? `rgb(${rgb.join(", ")})` : "var(--hd-light-on)";
-        const iconStyle = on && kind === "light" ? `background: ${tint}` : "";
+        const iconStyle = on && kind === "light" ? `background-color: ${tint}` : "";
 
         return html`<article class="device ${on ? "on" : ""} ${kind}">
             <div class="device-head">
-                <span class="device-icon" style=${iconStyle}>
+                <button
+                    class="device-icon"
+                    style=${iconStyle}
+                    aria-pressed=${String(on)}
+                    aria-disabled=${String(!available)}
+                    aria-label=${name}
+                    title=${`${name}\n${t(this.hass, "actions.hold_for_details")}`}
+                    ${tapHold(
+                        () => {
+                            if (available) {
+                                void this.toggle(device);
+                            }
+                        },
+                        () => openMoreInfo(this, device.entity_id),
+                    )}
+                >
                     <svg
                         width="20"
                         height="20"
@@ -374,21 +391,11 @@ export class HaDashboardDeviceList extends LitElement {
                     >
                         <path d=${deviceIcons[kind]} />
                     </svg>
-                </span>
+                </button>
                 <div class="device-text">
                     <p class="device-name">${name}</p>
                     <p class="device-state">${this.stateText(device)}</p>
                 </div>
-                <button
-                    class="switch"
-                    role="switch"
-                    aria-checked=${String(on)}
-                    aria-label=${name}
-                    ?disabled=${!available}
-                    @click=${() => this.toggle(device)}
-                >
-                    <span class="knob"></span>
-                </button>
             </div>
             ${
                 on && isFan && fanHasSpeed(device)
@@ -427,9 +434,9 @@ export class HaDashboardDeviceList extends LitElement {
         if (devices.length === 0) {
             return html`<p class="empty">${t(this.hass, "device_list.empty")}</p>`;
         }
-        // Summary and "All off" cover lights and fans only: switches are often
-        // plugs for a fridge or a router, which one tap must never cut. So the
-        // switches get a group of their own below
+        // Summary and "All off" cover lights and fans only: the other devices
+        // are often plugs for a fridge or a router, which one tap must never
+        // cut. So they get a group of their own below
         const switchable = devices.filter(isSwitchable);
         const others = devices.filter((device) => !isSwitchable(device));
         const onCount = switchable.filter((device) => device.state === "on").length;
@@ -463,7 +470,7 @@ export class HaDashboardDeviceList extends LitElement {
             ${
                 others.length > 0
                     ? html`<h3 class="group-title ${switchable.length > 0 ? "divided" : ""}">
-                              ${t(this.hass, "device_list.switches")}
+                              ${t(this.hass, "device_list.other_devices")}
                           </h3>
                           ${grid(others)}`
                     : nothing
@@ -553,15 +560,32 @@ export class HaDashboardDeviceList extends LitElement {
                 align-items: center;
                 gap: 12px;
             }
+            /* The icon is the on/off button; holding it opens the detail dialog */
             .device-icon {
+                position: relative;
                 width: 40px;
                 height: 40px;
+                padding: 0;
+                border: 0;
                 flex: none;
+                -webkit-touch-callout: none;
+                -webkit-user-select: none;
+                user-select: none;
                 border-radius: var(--hd-radius-sm);
                 display: grid;
                 place-items: center;
                 background: var(--hd-surface);
                 color: var(--hd-muted);
+            }
+            /* 40 px to see, 44 px to tap */
+            .device-icon::before {
+                content: "";
+                position: absolute;
+                inset: -2px;
+            }
+            .device-icon[aria-disabled="true"] {
+                cursor: default;
+                opacity: 0.5;
             }
             .light.on .device-icon {
                 color: var(--hd-light-icon-on);
@@ -585,39 +609,6 @@ export class HaDashboardDeviceList extends LitElement {
                 margin-top: 2px;
                 font-size: 12px;
                 color: var(--hd-muted);
-            }
-            .switch {
-                position: relative;
-                flex: none;
-                width: 52px;
-                height: 32px;
-                padding: 3px;
-                border: 0;
-                border-radius: 999px;
-                display: flex;
-                justify-content: flex-start;
-                background: var(--hd-switch-off);
-            }
-            /* The switch looks 32px tall but takes taps on 44px */
-            .switch::before {
-                content: "";
-                position: absolute;
-                inset: -6px 0;
-            }
-            .switch:disabled {
-                cursor: default;
-                opacity: 0.5;
-            }
-            .switch[aria-checked="true"] {
-                justify-content: flex-end;
-                background: var(--hd-accent);
-            }
-            .knob {
-                width: 26px;
-                height: 26px;
-                border-radius: 50%;
-                background: var(--hd-switch-knob);
-                box-shadow: var(--hd-switch-knob-shadow);
             }
             .control {
                 display: grid;
@@ -684,27 +675,29 @@ export class HaDashboardDeviceList extends LitElement {
                background shorthand of filled buttons. Hover only with a real pointer,
                so touch screens keep no stuck hover. The selected swatch gets none:
                clicking it changes nothing */
-            .switch[aria-checked="true"] {
-                --hd-hover: var(--hd-hover-on-accent);
-                --hd-press: var(--hd-press-on-accent);
+            .light.on .device-icon {
+                --hd-hover: var(--hd-hover-on-light);
+                --hd-press: var(--hd-press-on-light);
             }
             @media (hover: hover) {
                 .all-off:not(:disabled):hover,
-                .switch:not(:disabled):hover,
+                .device-icon:not([aria-disabled="true"]):hover,
                 .swatch:not([aria-checked="true"]):hover {
                     background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
                 }
             }
             .all-off:not(:disabled):active,
-            .switch:not(:disabled):active,
+            .device-icon:not([aria-disabled="true"]):active,
             .swatch:not([aria-checked="true"]):active {
                 background-image: linear-gradient(var(--hd-press), var(--hd-press));
             }
             @media (prefers-reduced-motion: no-preference) {
-                .all-off:not(:disabled) {
+                .all-off:not(:disabled),
+                .device-icon {
                     transition: transform 80ms ease-out;
                 }
-                .all-off:not(:disabled):active {
+                .all-off:not(:disabled):active,
+                .device-icon:not([aria-disabled="true"]):active {
                     transform: scale(0.97);
                 }
             }
