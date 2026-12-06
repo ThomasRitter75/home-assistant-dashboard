@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>HomeAssistant Dashboard – screenshot</title>
+        <!-- One shot per URL for the README images, see scripts/screenshots.sh:
+             ?shot=overview|room|device-list|climate|weather|header|header-phone&dark=1 -->
+        <style>
+            body {
+                margin: 0;
+                background: #f3f4f6;
+            }
+            /* The cards' own page colour (--hd-bg) in dark mode */
+            body.dark {
+                background: #0f1115;
+            }
+            main {
+                box-sizing: border-box;
+                padding: 24px;
+                display: grid;
+                gap: 16px;
+                align-items: start;
+            }
+            .row {
+                display: grid;
+                gap: 16px;
+                align-items: start;
+            }
+        </style>
+    </head>
+    <body>
+        <main id="shot"></main>
+        <script>
+            // A fixed clock, so the date and time in the images stay the same
+            // between runs. Runs before the modules, which read the time
+            {
+                const fixed = new Date(2026, 11, 6, 10, 30).getTime();
+                const RealDate = Date;
+                window.Date = class extends RealDate {
+                    constructor(...args) {
+                        super(...(args.length > 0 ? args : [fixed]));
+                    }
+                    static now() {
+                        return fixed;
+                    }
+                };
+            }
+        </script>
+        <script type="module">
+            import "../dist/ha-dashboard.js";
+            import { mockHass } from "./mock-hass.js";
+
+            const params = new URLSearchParams(location.search);
+            const shot = params.get("shot") ?? "overview";
+            const dark = params.get("dark") === "1";
+            document.body.classList.toggle("dark", dark);
+            const cards = [];
+            // Service calls in the test data hand back a new hass object
+            function update(next) {
+                for (const element of cards) {
+                    element.hass = next;
+                }
+            }
+            const hass = mockHass("en", update, { dark });
+
+            function card(type, config = {}) {
+                const element = document.createElement(`ha-dashboard-${type}-card`);
+                element.setConfig({ type: `custom:ha-dashboard-${type}-card`, ...config });
+                element.hass = hass;
+                cards.push(element);
+                return element;
+            }
+            function row(columns, ...children) {
+                const element = document.createElement("div");
+                element.className = "row";
+                element.style.gridTemplateColumns = columns;
+                element.append(...children);
+                return element;
+            }
+
+            function climateStub() {
+                return card(
+                    "climate",
+                    customElements.get("ha-dashboard-climate-card").getStubConfig(hass),
+                );
+            }
+
+            // The width of each shot is the window width set by the script
+            const main = document.getElementById("shot");
+
+            if (shot === "overview") {
+                main.append(
+                    card("header"),
+                    row(
+                        "repeat(3, minmax(0, 1fr))",
+                        card("room", { area: "living_room" }),
+                        card("room", { area: "bedroom" }),
+                        card("room", { area: "bathroom" }),
+                    ),
+                    row(
+                        "minmax(0, 1fr) minmax(0, 1fr)",
+                        card("weather", { entity: "weather.home" }),
+                        climateStub(),
+                    ),
+                );
+            } else if (shot === "room") {
+                main.append(card("room", { area: "living_room" }));
+            } else if (shot === "device-list") {
+                main.append(card("device-list", { area: "living_room" }));
+            } else if (shot === "climate") {
+                main.append(climateStub());
+            } else if (shot === "weather") {
+                main.append(card("weather", { entity: "weather.home" }));
+            } else if (shot === "header" || shot === "header-phone") {
+                main.append(card("header"));
+            }
+        </script>
+    </body>
+</html>
