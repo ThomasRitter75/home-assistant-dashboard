@@ -1,7 +1,8 @@
 name: Release
 
 # When a GitHub release is published (tag e.g. v0.2.0), build the bundle
-# and attach dist/ha-dashboard.js to the release. HACS downloads that file.
+# and attach dist/ha-dashboard.js, the font files and their licence to the
+# release. HACS downloads all release assets into one folder.
 on:
     release:
         types: [published]
@@ -27,10 +28,13 @@ jobs:
             - run: npm ci
             - run: npm run typecheck
             - run: npm run build
-            - name: Attach bundle to release
+            - name: Attach bundle and fonts to release
               env:
                   GH_TOKEN: ${{ github.token }}
                   TAG: ${{ github.event.release.tag_name }}
               run: |
                   set -euo pipefail
-                  gh release upload "${TAG:?}" dist/ha-dashboard.js --clobber
+                  # Fail instead of releasing without fonts if the glob matches nothing
+                  shopt -s failglob
+                  gh release upload "${TAG:?}" dist/ha-dashboard.js dist/ha-dashboard-*.woff2 \
+                      dist/ha-dashboard-fonts-OFL.txt --clobber

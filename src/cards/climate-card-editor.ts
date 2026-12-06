@@ -268,7 +268,7 @@ export class HaDashboardClimateCardEditor extends LitElement {
         }
         button:focus-visible {
             outline: 2px solid var(--primary-color, #2f6fd6);
-            outline-offset: 1px;
+            outline-offset: 2px;
         }
         button:disabled {
             cursor: default;

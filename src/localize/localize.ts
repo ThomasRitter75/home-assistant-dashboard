@@ -102,6 +102,20 @@ export function formatNumber(
     }
 }
 
+// Languages that put a space before "%", as in HA's frontend
+// (src/common/translations/blank_before_percent.ts)
+const blankBeforePercent = new Set(["cs", "de", "fi", "fr", "sk", "sv"]);
+
+/** "%" with a non-breaking space before it where the language wants one. */
+export function percentSuffix(hass: HomeAssistant | undefined): string {
+    return blankBeforePercent.has(resolveLanguage(hassLanguage(hass))) ? "\u00a0%" : "%";
+}
+
+/** Formats 0–100 as a whole percentage, e.g. "47 %" in German and "47%" in English. */
+export function formatPercent(hass: HomeAssistant | undefined, value: number): string {
+    return `${formatNumber(hass, value, { maximumFractionDigits: 0 })}${percentSuffix(hass)}`;
+}
+
 /** Formats a time of day following the user's HA time format setting. */
 export function formatTime(hass: HomeAssistant | undefined, date: Date): string {
     const setting = hass?.locale?.time_format;

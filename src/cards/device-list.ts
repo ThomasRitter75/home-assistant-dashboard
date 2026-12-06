@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
 import { tokens } from "../theme";
-import { formatNumber, t, type TranslationKey } from "../localize/localize";
+import { formatPercent, t, type TranslationKey } from "../localize/localize";
 import { bulbIcon, fanFilledIcon } from "../icons";
 import type { Columns } from "../editor-helpers";
 
@@ -73,11 +73,6 @@ function brightnessPercent(light: HassEntityState): number | undefined {
     return typeof brightness === "number"
         ? Math.max(1, Math.round((brightness / 255) * 100))
         : undefined;
-}
-
-/** Formats 0–100 as a percentage in the user's number format. */
-function percent(hass: HomeAssistant | undefined, value: number): string {
-    return formatNumber(hass, value / 100, { style: "percent", maximumFractionDigits: 0 });
 }
 
 /** Translated swatch name, with the colour temperature for whites. */
@@ -215,7 +210,7 @@ export class HaDashboardDeviceList extends LitElement {
             const percentage = fanHasSpeed(device) ? device.attributes.percentage : undefined;
             return typeof percentage === "number"
                 ? t(this.hass, "device_list.fan_state", {
-                      percentage: percent(this.hass, percentage),
+                      percentage: formatPercent(this.hass, percentage),
                   })
                 : t(this.hass, "device_list.on");
         }
@@ -225,7 +220,7 @@ export class HaDashboardDeviceList extends LitElement {
         }
         const swatch = activeSwatch(device);
         const text = t(this.hass, "device_list.light_state", {
-            brightness: percent(this.hass, brightness),
+            brightness: formatPercent(this.hass, brightness),
         });
         return swatch ? `${text} · ${swatchLabel(this.hass, swatch)}` : text;
     }
@@ -241,7 +236,7 @@ export class HaDashboardDeviceList extends LitElement {
                 id=${id}
                 type="range"
                 aria-label=${`${label} ${name}`}
-                aria-valuetext=${percent(this.hass, shown)}
+                aria-valuetext=${formatPercent(this.hass, shown)}
                 min=${step > 1 ? step : 1}
                 max="100"
                 step=${step}
@@ -249,7 +244,7 @@ export class HaDashboardDeviceList extends LitElement {
                 @input=${(event: Event) => this.showPending(device, event)}
                 @change=${(event: Event) => this.commitSlider(device, event)}
             />
-            <span class="control-value" aria-hidden="true">${percent(this.hass, shown)}</span>
+            <span class="control-value" aria-hidden="true">${formatPercent(this.hass, shown)}</span>
         </div>`;
     }
 
@@ -443,7 +438,7 @@ export class HaDashboardDeviceList extends LitElement {
             .all-off {
                 min-height: 44px;
                 padding: 0 14px;
-                border-radius: 12px;
+                border-radius: var(--hd-radius-sm);
                 border: 1px solid var(--hd-border);
                 background: var(--hd-card);
                 color: var(--hd-text);
@@ -463,7 +458,7 @@ export class HaDashboardDeviceList extends LitElement {
                 flex-direction: column;
                 gap: 12px;
                 padding: 14px;
-                border-radius: 16px;
+                border-radius: var(--hd-radius-md);
                 border: 1px solid var(--hd-border);
                 background: var(--hd-card);
             }
@@ -479,7 +474,7 @@ export class HaDashboardDeviceList extends LitElement {
                 width: 40px;
                 height: 40px;
                 flex: none;
-                border-radius: 12px;
+                border-radius: var(--hd-radius-sm);
                 display: grid;
                 place-items: center;
                 background: var(--hd-surface);
@@ -507,6 +502,7 @@ export class HaDashboardDeviceList extends LitElement {
                 color: var(--hd-muted);
             }
             .switch {
+                position: relative;
                 flex: none;
                 width: 52px;
                 height: 32px;
@@ -516,6 +512,12 @@ export class HaDashboardDeviceList extends LitElement {
                 display: flex;
                 justify-content: flex-start;
                 background: var(--hd-switch-off);
+            }
+            /* The switch looks 32px tall but takes taps on 44px */
+            .switch::before {
+                content: "";
+                position: absolute;
+                inset: -6px 0;
             }
             .switch:disabled {
                 cursor: default;
@@ -529,8 +531,8 @@ export class HaDashboardDeviceList extends LitElement {
                 width: 26px;
                 height: 26px;
                 border-radius: 50%;
-                background: #ffffff;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+                background: var(--hd-switch-knob);
+                box-shadow: var(--hd-switch-knob-shadow);
             }
             .control {
                 display: grid;
@@ -578,7 +580,7 @@ export class HaDashboardDeviceList extends LitElement {
                 height: 32px;
                 box-sizing: border-box;
                 border-radius: 50%;
-                border: 1px solid rgba(0, 0, 0, 0.12);
+                border: 1px solid var(--hd-swatch-border);
             }
             .swatch[aria-checked="true"] .dot {
                 box-shadow:

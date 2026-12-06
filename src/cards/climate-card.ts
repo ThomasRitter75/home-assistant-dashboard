@@ -2,8 +2,8 @@ import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areasWithClimateSensors, findAreaSensor } from "../areas";
-import { tokens } from "../theme";
-import { formatNumber, formatTime, t } from "../localize/localize";
+import { cardBase, tokens } from "../theme";
+import { formatNumber, formatPercent, formatTime, percentSuffix, t } from "../localize/localize";
 import {
     appendLiveValue,
     currentValue,
@@ -31,9 +31,9 @@ const chartHeight = 100;
 const temperaturePadding = 1;
 const temperatureMinSpan = 2;
 const fahrenheitFactor = 1.8;
-// Hour labels every 6 hours, but not closer than 90 minutes to "now"
+// Hour labels every 6 hours; labels closer than this to "now" are hidden, in px
 const tickHours = 6;
-const tickMinDistance = 90 * 60 * 1000;
+const tickGap = 8;
 // History is fetched again when the page was in the background this long
 const refetchAge = 10 * 60 * 1000;
 // The chart moves on even if no value changes
@@ -85,11 +85,18 @@ export class HaDashboardClimateCard extends LitElement {
     private loadedKey?: string;
     private redrawTimer?: number;
     private wasConnected = true;
+    private tickObserver: ResizeObserver;
+    private observedTicks?: Element;
+    // Hour labels of the last render and of the last crowding check
+    private ticksKey = "";
+    private checkedTicksKey = "";
 
     constructor() {
         super();
         // Bound once so the same function can be added and removed as listener
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
+        this.hideCrowdedTicks = this.hideCrowdedTicks.bind(this);
+        this.tickObserver = new ResizeObserver(this.hideCrowdedTicks);
     }
 
     setConfig(config: ClimateCardConfig): void {
@@ -135,13 +142,59 @@ export class HaDashboardClimateCard extends LitElement {
     override connectedCallback(): void {
         super.connectedCallback();
         document.addEventListener("visibilitychange", this.handleVisibilityChange);
+        // Label widths change once the web font has loaded
+        document.fonts?.addEventListener("loadingdone", this.hideCrowdedTicks);
         this.redrawTimer = window.setInterval(() => this.requestUpdate(), redrawInterval);
+        // Observe the labels again, e.g. after the card was moved to another column
+        this.requestUpdate();
     }
 
     override disconnectedCallback(): void {
         super.disconnectedCallback();
         document.removeEventListener("visibilitychange", this.handleVisibilityChange);
         window.clearInterval(this.redrawTimer);
+        document.fonts?.removeEventListener("loadingdone", this.hideCrowdedTicks);
+        this.tickObserver.disconnect();
+        this.observedTicks = undefined;
+        this.checkedTicksKey = "";
+    }
+
+    protected override updated(): void {
+        // Lit also renders while disconnected; boxes are all zero then
+        if (!this.isConnected) {
+            return;
+        }
+        const ticks = this.renderRoot.querySelector(".ticks") ?? undefined;
+        if (ticks !== this.observedTicks) {
+            this.tickObserver.disconnect();
+            if (ticks) {
+                // Calls hideCrowdedTicks once right after observing
+                this.tickObserver.observe(ticks);
+            }
+            this.observedTicks = ticks;
+            this.checkedTicksKey = this.ticksKey;
+        } else if (this.ticksKey !== this.checkedTicksKey) {
+            this.checkedTicksKey = this.ticksKey;
+            this.hideCrowdedTicks();
+        }
+    }
+
+    /** Hides hour labels that would touch the "now" label at the current width. */
+    private hideCrowdedTicks(): void {
+        const now = this.renderRoot.querySelector(".ticks .now");
+        if (!now) {
+            return;
+        }
+        const nowBox = now.getBoundingClientRect();
+        const ticks = [...this.renderRoot.querySelectorAll(".ticks .tick")];
+        // Read all boxes before changing anything, to avoid repeated layouts
+        const crowded = ticks.map((tick) => {
+            const box = tick.getBoundingClientRect();
+            return box.right + tickGap > nowBox.left && box.left - tickGap < nowBox.right;
+        });
+        for (const [index, tick] of ticks.entries()) {
+            tick.toggleAttribute("data-crowded", crowded[index]);
+        }
     }
 
     private get places(): ClimatePlace[] {
@@ -342,7 +395,7 @@ export class HaDashboardClimateCard extends LitElement {
         const first = new Date(start);
         first.setMinutes(0, 0, 0);
         first.setHours(Math.ceil(first.getHours() / tickHours) * tickHours);
-        for (let time = first.getTime(); time < end - tickMinDistance;) {
+        for (let time = first.getTime(); time < end;) {
             if (time > start) {
                 ticks.push({
                     position: (time - start) / historyWindow,
@@ -353,6 +406,12 @@ export class HaDashboardClimateCard extends LitElement {
             next.setHours(next.getHours() + tickHours);
             time = next.getTime();
         }
+
+        // Positions move slowly with the time; a new key triggers a crowding check
+        this.ticksKey = ticks
+            .map((tick) => `${tick.label}@${tick.position.toFixed(2)}`)
+            .concat(t(this.hass, "climate_card.now"))
+            .join("|");
 
         const label = range
             ? t(this.hass, "climate_card.chart_label", {
@@ -384,14 +443,14 @@ export class HaDashboardClimateCard extends LitElement {
                 )}
             </svg>
             <div class="axis humidity-axis" aria-hidden="true">
-                <span>${formatNumber(this.hass, 100)} %</span>
+                <span>${formatPercent(this.hass, 100)}</span>
                 <span>${formatNumber(this.hass, 50)}</span>
                 <span>${formatNumber(this.hass, 0)}</span>
             </div>
             <div class="ticks" aria-hidden="true">
                 ${ticks.map(
                     (tick) =>
-                        html`<span style="inset-inline-start: ${tick.position * 100}%"
+                        html`<span class="tick" style="inset-inline-start: ${tick.position * 100}%"
                             >${tick.label}</span
                         >`,
                 )}
@@ -410,35 +469,43 @@ export class HaDashboardClimateCard extends LitElement {
         `;
     }
 
+    /** Short visible label; screen readers get the full one, e.g. "Humidity min–max". */
+    private statLabel(
+        key:
+            | "climate_card.time_in_range"
+            | "climate_card.humidity_range"
+            | "climate_card.temperature_range",
+    ) {
+        return html`<span aria-hidden="true">${t(this.hass, key)}</span
+            ><span class="visually-hidden">${t(this.hass, `${key}_full`)}</span>`;
+    }
+
     private renderStats(history: PlaceHistory, range: [number, number] | undefined, unit: string) {
         const end = Date.now();
         const start = end - historyWindow;
         const humidity = seriesStats(history.humidity, start, end, range);
         const temperature = seriesStats(history.temperature, start, end);
         const share =
-            humidity.inRange === undefined
-                ? "–"
-                : formatNumber(this.hass, humidity.inRange, {
-                      style: "percent",
-                      maximumFractionDigits: 0,
-                  });
+            humidity.inRange === undefined ? "–" : formatPercent(this.hass, humidity.inRange * 100);
         const span = (low: string, high: string, suffix: string) =>
             low === "–" ? "–" : `${low}–${high}${suffix}`;
         return html`<dl class="stats">
             ${
                 range
                     ? html`<div>
-                          <dt>${t(this.hass, "climate_card.time_in_range")}</dt>
+                          <dt>${this.statLabel("climate_card.time_in_range")}</dt>
                           <dd>${share}</dd>
                       </div>`
                     : nothing
             }
             <div>
-                <dt>${t(this.hass, "climate_card.humidity_range")}</dt>
-                <dd>${span(this.format(humidity.min, 0), this.format(humidity.max, 0), " %")}</dd>
+                <dt>${this.statLabel("climate_card.humidity_range")}</dt>
+                <dd>
+                    ${span(this.format(humidity.min, 0), this.format(humidity.max, 0), percentSuffix(this.hass))}
+                </dd>
             </div>
             <div>
-                <dt>${t(this.hass, "climate_card.temperature_range")}</dt>
+                <dt>${this.statLabel("climate_card.temperature_range")}</dt>
                 <dd>
                     ${span(this.format(temperature.min, 1), this.format(temperature.max, 1), unit)}
                 </dd>
@@ -455,7 +522,7 @@ export class HaDashboardClimateCard extends LitElement {
         const title = config.title ?? t(hass, "climate_card.title");
         if (places.length === 0) {
             return html`<ha-card>
-                <h2>${title}</h2>
+                <h2 class="section-title">${title}</h2>
                 <p class="hint">${t(hass, "climate_card.no_places")}</p>
             </ha-card>`;
         }
@@ -481,7 +548,7 @@ export class HaDashboardClimateCard extends LitElement {
         const history = this.history;
 
         return html`<ha-card>
-            <h2>${title}</h2>
+            <h2 class="section-title">${title}</h2>
             ${
                 places.length > 1
                     ? html`<div
@@ -516,13 +583,17 @@ export class HaDashboardClimateCard extends LitElement {
                     <div>
                         <p class="label">${t(hass, "climate_card.humidity")}</p>
                         <p class="humidity">
-                            ${this.format(humidity, 0)}<span class="unit"> %</span>
+                            ${this.format(humidity, 0)}<span class="unit"
+                                >${percentSuffix(hass)}</span
+                            >
                         </p>
                     </div>
                     <div>
                         <p class="label">${t(hass, "climate_card.temperature")}</p>
                         <p class="temperature">
-                            ${this.format(temperature, 1)}<span class="unit"> ${unit}</span>
+                            ${this.format(temperature, 1)}<span class="unit"
+                                >&nbsp;<bdi dir="ltr">${unit}</bdi></span
+                            >
                         </p>
                     </div>
                     ${
@@ -572,37 +643,18 @@ export class HaDashboardClimateCard extends LitElement {
 
     static override styles = [
         tokens,
+        cardBase,
         css`
-            :host {
-                display: block;
-                container-type: inline-size;
-            }
             ha-card {
                 display: flex;
                 flex-direction: column;
                 gap: 18px;
-                box-sizing: border-box;
-                padding: 22px;
-                background: var(--hd-card);
-                border: 1px solid var(--hd-border);
-                border-radius: var(--hd-radius);
-                box-shadow: none;
-                color: var(--hd-text);
-                font-family: var(--hd-font);
             }
             p,
-            h2,
             dl,
             dd,
             ul {
                 margin: 0;
-            }
-            h2 {
-                font-size: 13px;
-                font-weight: 600;
-                letter-spacing: 0.09em;
-                text-transform: uppercase;
-                color: var(--hd-muted);
             }
             .hint {
                 color: var(--hd-muted);
@@ -612,19 +664,12 @@ export class HaDashboardClimateCard extends LitElement {
                 font: inherit;
                 cursor: pointer;
             }
-            button:focus-visible {
-                outline: 2px solid var(--hd-focus);
-                outline-offset: 2px;
-            }
 
-            /* Place tabs */
+            /* Place tabs; they wrap instead of scrolling */
             .tabs {
                 display: flex;
+                flex-wrap: wrap;
                 gap: 6px;
-                overflow-x: auto;
-                scrollbar-width: thin;
-                padding: 2px;
-                margin: -2px;
             }
             [role="tab"] {
                 flex: none;
@@ -679,6 +724,9 @@ export class HaDashboardClimateCard extends LitElement {
                 font-size: 18px;
                 color: var(--hd-muted);
             }
+            .humidity .unit {
+                font-size: 20px;
+            }
             .status {
                 margin-inline-start: auto;
                 display: inline-flex;
@@ -716,9 +764,13 @@ export class HaDashboardClimateCard extends LitElement {
                 column-gap: 6px;
                 row-gap: 6px;
             }
+            .chart svg,
+            .axis {
+                /* Grows with wide cards so the chart does not become a flat strip */
+                height: clamp(190px, 30cqi, 280px);
+            }
             .chart svg {
                 width: 100%;
-                height: 190px;
                 border-block: 1px solid var(--hd-border);
                 overflow: visible;
             }
@@ -726,7 +778,6 @@ export class HaDashboardClimateCard extends LitElement {
                 display: flex;
                 flex-direction: column;
                 justify-content: space-between;
-                height: 190px;
                 font-size: 11px;
             }
             .temperature-axis {
@@ -762,7 +813,11 @@ export class HaDashboardClimateCard extends LitElement {
             .temperature-line {
                 stroke: var(--hd-temp-line);
                 stroke-width: 2;
-                stroke-dasharray: 5 3;
+            }
+            /* Mirror the plot in right-to-left languages: "now" is on the left there.
+               HA sets --scale-direction to -1 for those; works without :dir() */
+            .chart svg {
+                transform: scaleX(var(--scale-direction, 1));
             }
             .ticks {
                 grid-column: 2;
@@ -773,18 +828,19 @@ export class HaDashboardClimateCard extends LitElement {
             }
             .ticks span {
                 position: absolute;
-                transform: translateX(-50%);
+                transform: translateX(calc(-50% * var(--scale-direction, 1)));
                 white-space: nowrap;
-            }
-            :host(:dir(rtl)) .ticks span {
-                transform: translateX(50%);
             }
             .ticks .now {
                 inset-inline-end: 0;
                 transform: none;
             }
+            .ticks [data-crowded] {
+                visibility: hidden;
+            }
             .chart-placeholder {
-                height: 210px;
+                /* Chart height plus the hour labels, so nothing jumps when it loads */
+                height: calc(clamp(190px, 30cqi, 280px) + 20px);
                 display: grid;
                 place-items: center;
             }
@@ -799,7 +855,7 @@ export class HaDashboardClimateCard extends LitElement {
             }
             .stats div {
                 padding: 10px 12px;
-                border-radius: 12px;
+                border-radius: var(--hd-radius-sm);
                 background: var(--hd-surface);
             }
             .stats dt {
@@ -835,7 +891,8 @@ export class HaDashboardClimateCard extends LitElement {
                 background: var(--hd-humidity);
             }
             .temperature-key {
-                border-top: 2px dashed var(--hd-temp-line);
+                height: 2px;
+                background: var(--hd-temp-line);
             }
             .band-key {
                 height: 10px;
@@ -846,9 +903,6 @@ export class HaDashboardClimateCard extends LitElement {
 
             /* Narrow cards, e.g. on phones */
             @container (max-width: 400px) {
-                ha-card {
-                    padding: 16px;
-                }
                 .humidity {
                     font-size: 40px;
                 }
@@ -859,27 +913,22 @@ export class HaDashboardClimateCard extends LitElement {
                 .axis {
                     height: 150px;
                 }
+                .chart-placeholder {
+                    height: 170px;
+                }
                 .status {
                     margin-inline-start: 0;
                 }
-                /* Key figures as rows: label left, value right */
+                /* Three columns as on wide cards; tighter, so that "19,6–23,2°"
+                   stays on one line down to a card width of about 300px */
                 .stats {
-                    grid-auto-flow: row;
                     gap: 4px;
                 }
                 .stats div {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: baseline;
-                    gap: 12px;
-                    padding: 8px 12px;
-                }
-                .stats dt {
-                    font-size: 13px;
+                    padding: 8px 7px;
                 }
                 .stats dd {
-                    margin-top: 0;
-                    font-size: 15px;
+                    font-size: 14px;
                 }
             }
         `,
