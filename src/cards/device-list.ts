@@ -1,7 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
-import { tokens } from "../theme";
 import { formatPercent, t, type TranslationKey } from "../localize/localize";
 import { bulbIcon, fanFilledIcon } from "../icons";
 import type { Columns } from "../editor-helpers";
@@ -405,8 +404,9 @@ export class HaDashboardDeviceList extends LitElement {
         `;
     }
 
+    // No tokens of its own: the list only lives inside our cards and takes
+    // their colours, so it follows their night mode without its own update
     static override styles = [
-        tokens,
         css`
             :host {
                 display: flex;
@@ -485,7 +485,7 @@ export class HaDashboardDeviceList extends LitElement {
             }
             .fan.on .device-icon {
                 background: var(--hd-fan-icon-bg);
-                color: var(--hd-window-open);
+                color: var(--hd-fan-icon);
             }
             .device-text {
                 flex: 1;
@@ -525,7 +525,7 @@ export class HaDashboardDeviceList extends LitElement {
             }
             .switch[aria-checked="true"] {
                 justify-content: flex-end;
-                background: var(--hd-focus);
+                background: var(--hd-accent);
             }
             .knob {
                 width: 26px;
@@ -549,7 +549,7 @@ export class HaDashboardDeviceList extends LitElement {
                 width: 100%;
                 height: 44px;
                 margin: 0;
-                accent-color: var(--hd-focus);
+                accent-color: var(--hd-accent);
                 cursor: pointer;
             }
             .control-value {
@@ -585,7 +585,7 @@ export class HaDashboardDeviceList extends LitElement {
             .swatch[aria-checked="true"] .dot {
                 box-shadow:
                     0 0 0 2px var(--hd-card),
-                    0 0 0 4px var(--hd-focus);
+                    0 0 0 4px var(--hd-accent);
             }
             .swatch:focus-visible {
                 outline-offset: -2px;

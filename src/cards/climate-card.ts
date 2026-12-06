@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areasWithClimateSensors, findAreaSensor } from "../areas";
-import { cardBase, tokens } from "../theme";
+import { cardBase, tokens, applyTheme } from "../theme";
 import { formatNumber, formatPercent, formatTime, percentSuffix, t } from "../localize/localize";
 import {
     appendLiveValue,
@@ -263,6 +263,7 @@ export class HaDashboardClimateCard extends LitElement {
 
     /** Skips re-rendering when the selected place's entities did not change. */
     protected override shouldUpdate(changed: PropertyValues): boolean {
+        applyTheme(this, this.hass);
         if (changed.size !== 1 || !changed.has("hass")) {
             return true;
         }

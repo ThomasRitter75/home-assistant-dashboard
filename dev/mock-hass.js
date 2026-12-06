@@ -199,7 +199,7 @@ function entityState(entityId, state, attributes = {}) {
     };
 }
 
-export function mockHass(language = "en", onChange = () => {}) {
+export function mockHass(language = "en", onChange = () => {}, { dark = false } = {}) {
     let states = {};
     const entities = {};
     const devices = {};
@@ -350,7 +350,7 @@ export function mockHass(language = "en", onChange = () => {}) {
         areas,
         language,
         locale: { language, number_format: "language", time_zone: "local" },
-        themes: { darkMode: false },
+        themes: { darkMode: dark },
         async callWS(message) {
             console.log("callWS", message.type, message.entity_ids);
             if (message.type !== "history/history_during_period") {
