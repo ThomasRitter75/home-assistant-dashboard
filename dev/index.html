@@ -42,7 +42,7 @@
                 display: grid;
                 gap: 16px;
                 padding: 16px 24px 32px;
-                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
                 max-width: 2600px;
             }
         </style>
@@ -106,16 +106,25 @@
             }
 
             function render(language) {
-                const hass = mockHass(language);
                 document.documentElement.lang = language;
                 document.documentElement.dir = rightToLeft.includes(language) ? "rtl" : "ltr";
                 const grid = document.getElementById("grid");
                 grid.replaceChildren();
+                const cards = [];
+
+                // Service calls in the test data hand back a new hass object
+                function update(hass) {
+                    for (const card of cards) {
+                        card.hass = hass;
+                    }
+                }
+
+                const hass = mockHass(language, update);
                 for (const area of ["living_room", "bedroom", "bathroom"]) {
-                    const cardConfig = { type: "custom:ha-dashboard-room-card", area };
                     const card = document.createElement("ha-dashboard-room-card");
-                    card.setConfig(cardConfig);
+                    card.setConfig({ type: "custom:ha-dashboard-room-card", area });
                     card.hass = hass;
+                    cards.push(card);
                     grid.append(card);
                 }
             }

@@ -13,6 +13,7 @@ const numberFormatLocales: Record<string, string | undefined> = {
     comma_decimal: "en-US",
     decimal_comma: "de-DE",
     space_comma: "fr-FR",
+    quote_decimal: "de-CH",
     none: "en-US",
 };
 
