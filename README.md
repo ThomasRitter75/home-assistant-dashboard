@@ -72,7 +72,7 @@ humidity_max: 60
 Humidity and temperature of several places over the last 24 hours, for example the rooms and outside. Pick a place with the buttons at the top.
 
 - **Current values:** humidity large, temperature smaller, and whether the humidity is too dry, too humid or in the target range.
-- **Chart of the last 24 hours:** humidity as a blue area (right axis, 0–100 %), temperature as a dashed line (left axis, scaled to the values), the humidity target range as a green band. Gaps where a sensor was unavailable stay empty.
+- **Chart of the last 24 hours:** humidity as a blue area (right axis, 0–100 %), temperature as a line (left axis, scaled to the values), the humidity target range as a green band. Gaps where a sensor was unavailable stay empty.
 - **Key figures:** share of time the humidity was in the target range, humidity minimum–maximum, temperature minimum–maximum.
 
 The history comes from Home Assistant's recorder, so the sensors must be recorded (they are by default).
@@ -93,6 +93,24 @@ places:
       temperature: weather.home
       humidity: weather.home
       target: false # no target range outside
+```
+
+## Weather card
+
+Current weather, the forecast for the coming days and a meteogram for the next 24 hours.
+
+- **Current values:** temperature, condition and humidity, with an icon for the condition.
+- **Forecast:** up to seven days with high and low; today is highlighted. Some weather services send fewer days; the row then shows those.
+- **Meteogram:** precipitation as bars (right axis) and temperature as a line (left axis) for the next 24 hours. It needs an hourly forecast; weather services without one show no meteogram.
+
+Units come from the weather entity, so °F and inches work as well. The forecast is fetched live from Home Assistant (`weather/subscribe_forecast`), which needs Home Assistant 2024.3 or newer; the cards need 2024.8 anyway.
+
+Add it with _Edit dashboard → Add card → "Home: Weather"_. In the editor you pick the weather entity, an optional title, and whether the forecast and the meteogram are shown.
+
+```yaml
+type: custom:ha-dashboard-weather-card
+entity: weather.home
+show_meteogram: true # default
 ```
 
 ## Device list card

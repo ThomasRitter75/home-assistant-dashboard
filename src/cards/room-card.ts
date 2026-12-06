@@ -165,8 +165,14 @@ export class HaDashboardRoomCard extends LitElement {
         return 3;
     }
 
+    // Sections layout from HA 2024.11 on (12 columns)
     getGridOptions() {
         return { columns: 6, min_columns: 4, rows: "auto" };
+    }
+
+    // Sections layout before HA 2024.11 (4 columns)
+    getLayoutOptions() {
+        return { grid_columns: 2, grid_min_columns: 2, grid_rows: "auto" };
     }
 
     override disconnectedCallback(): void {

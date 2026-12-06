@@ -43,7 +43,11 @@
                 padding: 8px 24px 0;
                 font-size: 16px;
             }
-            #climate {
+            #climate,
+            #weather {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
                 padding: 16px 24px 32px;
                 max-width: 640px;
             }
@@ -79,6 +83,8 @@
         </header>
         <h2>Room cards</h2>
         <div id="grid"></div>
+        <h2>Weather cards (the second one has daily forecasts only)</h2>
+        <div id="weather"></div>
         <h2>Climate card</h2>
         <div id="climate"></div>
         <h2>Device list cards (lights view on the phone)</h2>
@@ -140,6 +146,8 @@
                 lights.replaceChildren();
                 const climate = document.getElementById("climate");
                 climate.replaceChildren();
+                const weather = document.getElementById("weather");
+                weather.replaceChildren();
                 const cards = [];
 
                 // Service calls in the test data hand back a new hass object
@@ -156,6 +164,13 @@
                     card.hass = hass;
                     cards.push(card);
                     grid.append(card);
+                }
+                for (const entity of ["weather.home", "weather.station"]) {
+                    const card = document.createElement("ha-dashboard-weather-card");
+                    card.setConfig({ type: "custom:ha-dashboard-weather-card", entity });
+                    card.hass = hass;
+                    cards.push(card);
+                    weather.append(card);
                 }
                 const climateCard = document.createElement("ha-dashboard-climate-card");
                 climateCard.setConfig(

@@ -55,8 +55,14 @@ export class HaDashboardDeviceListCard extends LitElement {
         return 1 + this.devices.length;
     }
 
+    // Sections layout from HA 2024.11 on (12 columns)
     getGridOptions() {
         return { columns: 12, min_columns: 6 };
+    }
+
+    // Sections layout before HA 2024.11 (4 columns)
+    getLayoutOptions() {
+        return { grid_columns: 4, grid_min_columns: 2 };
     }
 
     /** Skips re-rendering when none of the listed devices changed. */
