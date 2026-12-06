@@ -10,7 +10,8 @@ interface FontFaceSpec {
 }
 
 declare const __VERSION__: string;
-// Filled in at build time from the Fontsource CSS (see rollup.config.js)
+// Filled in at build time from the Fontsource CSS or the range given in
+// rollup.config.js
 declare const __FONT_FACES__: FontFaceSpec[];
 
 const registeredKey = Symbol.for("ha-dashboard.fonts");

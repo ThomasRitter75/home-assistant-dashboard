@@ -9,9 +9,12 @@ import json from "@rollup/plugin-json";
 const packageJson = JSON.parse(readFileSync("./package.json", "utf8"));
 const isDev = Boolean(process.env.DEV);
 
-// Fonts shipped next to the bundle (OFL-1.1, files from Fontsource). Space
+// Fonts shipped next to the bundle (OFL-1.1, files mostly from Fontsource). Space
 // Grotesk 500 is used for numbers, so Latin is enough; 600 is used for the
-// header title, which may hold accented letters. It has no Cyrillic or Greek
+// header title, which may hold accented letters. It has no Cyrillic or Greek.
+// The Inter subscript digits (the 2 in "CO2") are cut from the official
+// Inter release by scripts/subset-inter-subscript.py, since no Fontsource
+// subset has them
 const fontSources = [
     {
         family: "HD Inter",
@@ -20,6 +23,14 @@ const fontSources = [
         subsets: ["latin", "latin-ext", "cyrillic", "greek", "vietnamese"],
         file: (subset) =>
             `node_modules/@fontsource-variable/inter/files/inter-${subset}-wght-normal.woff2`,
+        name: (subset) => `ha-dashboard-inter-${subset}.woff2`,
+    },
+    {
+        family: "HD Inter",
+        weight: "100 900",
+        unicodeRange: "U+2080-2089",
+        subsets: ["subscript"],
+        file: () => "fonts/inter-subscript-wght-normal.woff2",
         name: (subset) => `ha-dashboard-inter-${subset}.woff2`,
     },
     {
@@ -65,11 +76,12 @@ function unicodeRange(css, file) {
 }
 
 const fonts = fontSources.flatMap((source) => {
-    const css = readFileSync(source.css, "utf8");
+    // Sources outside Fontsource give their range themselves
+    const css = source.css ? readFileSync(source.css, "utf8") : "";
     return source.subsets.map((subset) => ({
         family: source.family,
         weight: source.weight,
-        unicodeRange: unicodeRange(css, source.file(subset)),
+        unicodeRange: source.unicodeRange ?? unicodeRange(css, source.file(subset)),
         source: source.file(subset),
         fileName: source.name(subset),
     }));
