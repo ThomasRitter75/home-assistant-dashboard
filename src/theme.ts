@@ -33,6 +33,16 @@ export const tokens = css`
         --hd-swatch-border: rgba(0, 0, 0, 0.12);
         --hd-backdrop: rgba(15, 20, 30, 0.4);
         --hd-focus: #2f6fd6;
+        /* Overlays for hover and pressed buttons, laid over the fill as a
+           background-image so filled buttons keep their colour */
+        --hd-hover: rgba(22, 25, 31, 0.08);
+        --hd-press: rgba(22, 25, 31, 0.12);
+        /* On the yellow light fill (from its dark text) and on blue accent
+           fills (from their white text); the same in the night */
+        --hd-hover-on-light: rgba(26, 20, 4, 0.08);
+        --hd-press-on-light: rgba(26, 20, 4, 0.14);
+        --hd-hover-on-accent: rgba(255, 255, 255, 0.12);
+        --hd-press-on-accent: rgba(255, 255, 255, 0.2);
         /* Warnings in text, e.g. elevated CO₂ or a missing entity */
         --hd-warn-text: #b45309;
         --hd-menu-shadow: 0 12px 32px rgba(15, 20, 30, 0.16);
@@ -81,6 +91,8 @@ export const tokens = css`
         --hd-swatch-border: rgba(255, 255, 255, 0.18);
         --hd-backdrop: rgba(0, 0, 0, 0.6);
         --hd-focus: #6b9bf0;
+        --hd-hover: rgba(255, 255, 255, 0.08);
+        --hd-press: rgba(255, 255, 255, 0.12);
         --hd-warn-text: #f0a050;
         --hd-menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
         /* Stronger than the card border: the menu may lie over another card */
@@ -122,6 +134,15 @@ export function applyTheme(
 }
 
 /**
+ * Lets iOS show the pressed (:active) state of the card's buttons: WebKit
+ * applies :active only below an element with a touch listener. Call once in
+ * the card's constructor.
+ */
+export function enablePressedStates(element: HTMLElement): void {
+    element.addEventListener("touchstart", () => {}, { passive: true });
+}
+
+/**
  * Shared card frame. Cards switch to the compact layout at a card width of
  * 400px; keep that number the same in every card's @container query.
  */
@@ -159,6 +180,10 @@ export const cardBase = css`
     button:focus-visible {
         outline: 2px solid var(--hd-focus);
         outline-offset: 2px;
+    }
+    /* Pressed states replace the grey flash of mobile browsers */
+    button {
+        -webkit-tap-highlight-color: transparent;
     }
     @container (max-width: 400px) {
         ha-card {

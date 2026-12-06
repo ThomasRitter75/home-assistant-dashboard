@@ -192,14 +192,45 @@ function formatDate(
     return dateFormatter(hass, options, locale, timeZone).format(date);
 }
 
-/** Formats a time of day following the user's HA time format setting. */
+const amPmCache = new Map<string, boolean>();
+
+/** True if a locale (undefined: the browser's) shows times with am/pm. */
+function usesAmPm(locale: string | undefined): boolean {
+    const key = locale ?? "";
+    let amPm = amPmCache.get(key);
+    if (amPm === undefined) {
+        let hourCycle: string | undefined;
+        try {
+            hourCycle = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions()
+                .hourCycle;
+        } catch {
+            hourCycle = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions()
+                .hourCycle;
+        }
+        amPm = hourCycle === "h11" || hourCycle === "h12";
+        amPmCache.set(key, amPm);
+    }
+    return amPm;
+}
+
+/**
+ * Formats a time of day following the user's HA time format setting, as
+ * HA's frontend does: "12" and "24" are fixed, "system" takes the 12/24 h
+ * choice from the browser and "language" (the default) from the HA
+ * language. The text is always in the HA language.
+ */
 export function formatTime(hass: HomeAssistant | undefined, date: Date): string {
     const setting = hass?.locale?.time_format;
-    const options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
-    if (setting === "12" || setting === "24") {
-        options.hour12 = setting === "12";
-    }
-    return formatDate(hass, date, options, setting === "system" ? undefined : hassLanguage(hass));
+    const amPm =
+        setting === "12" ||
+        (setting !== "24" && usesAmPm(setting === "system" ? undefined : hassLanguage(hass)));
+    return formatDate(hass, date, {
+        // "9:15 PM", but "09:15" in 24 h
+        hour: amPm ? "numeric" : "2-digit",
+        minute: "2-digit",
+        // hourCycle, not hour12: hour12 lets the language pick h11 ("午前0:30") or h24
+        hourCycle: amPm ? "h12" : "h23",
+    });
 }
 
 /** Short or long weekday name of a "YYYY-MM-DD" day key, e.g. "Mo" or "Montag". */

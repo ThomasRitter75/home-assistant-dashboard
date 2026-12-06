@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areaDevices } from "../areas";
-import { cardBase, tokens, applyTheme } from "../theme";
+import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
 import { t } from "../localize/localize";
 import { parseColumns, type Columns } from "../editor-helpers";
 import "./device-list";
@@ -34,6 +34,11 @@ export class HaDashboardDeviceListCard extends LitElement {
         config: DeviceListCardConfig;
         result: string[];
     };
+
+    constructor() {
+        super();
+        enablePressedStates(this);
+    }
 
     setConfig(config: DeviceListCardConfig): void {
         this.config = config;
