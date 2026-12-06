@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
 import { formatPercent, t, type TranslationKey } from "../localize/localize";
-import { bulbIcon, fanFilledIcon } from "../icons";
+import { bulbIcon, fanFilledIcon, plugIcon, toggleIcon } from "../icons";
 import type { Columns } from "../editor-helpers";
 
 interface Swatch {
@@ -28,12 +28,45 @@ const colorSwatches: Swatch[] = [
 ];
 
 const colorModes = ["hs", "rgb", "rgbw", "rgbww", "xy"];
-const unavailableStates = ["unavailable", "unknown"];
+// Only "unavailable" blocks a device. "unknown" stays switchable and reads as
+// off, as in Home Assistant's own toggles and on the room card's buttons,
+// since devices without state feedback report it
+const unavailableStates = ["unavailable"];
 // FanEntityFeature.SET_SPEED: the fan has a percentage
 const fanSetSpeed = 1;
 const gridGap = 10;
 const autoTileWidth = 260;
 const minTileWidth = 240;
+
+type DeviceKind = "light" | "fan" | "plug" | "toggle";
+
+/**
+ * Lights and fans get their own controls. Everything else is plain on/off:
+ * a plug for outlet switches, a toggle for other switches and helpers.
+ */
+function deviceKind(device: HassEntityState): DeviceKind {
+    const entityId = device.entity_id;
+    if (entityId.startsWith("light.")) {
+        return "light";
+    }
+    if (entityId.startsWith("fan.")) {
+        return "fan";
+    }
+    return device.attributes.device_class === "outlet" ? "plug" : "toggle";
+}
+
+/** Lights and fans; the summary and "All off" cover only these. */
+function isSwitchable(device: HassEntityState): boolean {
+    const kind = deviceKind(device);
+    return kind === "light" || kind === "fan";
+}
+
+const deviceIcons: Record<DeviceKind, string> = {
+    light: bulbIcon,
+    fan: fanFilledIcon,
+    plug: plugIcon,
+    toggle: toggleIcon,
+};
 
 function fanHasSpeed(fan: HassEntityState): boolean {
     return ((fan.attributes.supported_features ?? 0) & fanSetSpeed) !== 0;
@@ -102,7 +135,8 @@ function activeSwatch(light: HassEntityState): Swatch | undefined {
 }
 
 /**
- * List of lights and fans with on/off switches. Controls appear only for
+ * List of lights and fans with on/off switches, plus plain switches and
+ * toggles if the room card adds them. Controls appear only for
  * devices that are on, and only those the device supports. Used inside the
  * room card's popup and in the device list card.
  */
@@ -143,6 +177,7 @@ export class HaDashboardDeviceList extends LitElement {
 
     private async allOff(): Promise<void> {
         const devices = this.devices.filter((device) => device.state === "on");
+        // Never switches: see the summary in render()
         for (const domain of ["light", "fan"]) {
             const entityIds = devices
                 .map((device) => device.entity_id)
@@ -204,6 +239,9 @@ export class HaDashboardDeviceList extends LitElement {
         }
         if (device.state !== "on") {
             return t(this.hass, "device_list.off");
+        }
+        if (!isSwitchable(device)) {
+            return t(this.hass, "device_list.on");
         }
         if (device.entity_id.startsWith("fan.")) {
             const percentage = fanHasSpeed(device) ? device.attributes.percentage : undefined;
@@ -314,16 +352,17 @@ export class HaDashboardDeviceList extends LitElement {
     }
 
     private renderDevice(device: HassEntityState) {
-        const isFan = device.entity_id.startsWith("fan.");
+        const kind = deviceKind(device);
+        const isFan = kind === "fan";
         const on = device.state === "on";
         const available = !unavailableStates.includes(device.state);
         const name = device.attributes.friendly_name ?? device.entity_id;
-        const capabilities = isFan ? undefined : lightCapabilities(device);
+        const capabilities = kind === "light" ? lightCapabilities(device) : undefined;
         const rgb: number[] | undefined = device.attributes.rgb_color;
         const tint = rgb ? `rgb(${rgb.join(", ")})` : "var(--hd-light-on)";
-        const iconStyle = on && !isFan ? `background: ${tint}` : "";
+        const iconStyle = on && kind === "light" ? `background: ${tint}` : "";
 
-        return html`<article class="device ${on ? "on" : ""} ${isFan ? "fan" : "light"}">
+        return html`<article class="device ${on ? "on" : ""} ${kind}">
             <div class="device-head">
                 <span class="device-icon" style=${iconStyle}>
                     <svg
@@ -333,7 +372,7 @@ export class HaDashboardDeviceList extends LitElement {
                         fill="currentColor"
                         aria-hidden="true"
                     >
-                        <path d=${isFan ? fanFilledIcon : bulbIcon} />
+                        <path d=${deviceIcons[kind]} />
                     </svg>
                 </span>
                 <div class="device-text">
@@ -388,19 +427,47 @@ export class HaDashboardDeviceList extends LitElement {
         if (devices.length === 0) {
             return html`<p class="empty">${t(this.hass, "device_list.empty")}</p>`;
         }
-        const onCount = devices.filter((device) => device.state === "on").length;
+        // Summary and "All off" cover lights and fans only: switches are often
+        // plugs for a fridge or a router, which one tap must never cut. So the
+        // switches get a group of their own below
+        const switchable = devices.filter(isSwitchable);
+        const others = devices.filter((device) => !isSwitchable(device));
+        const onCount = switchable.filter((device) => device.state === "on").length;
+        const grid = (items: HassEntityState[]) =>
+            html`<div class="grid" style="grid-template-columns: ${gridColumns(this.columns)}">
+                ${items.map((device) => this.renderDevice(device))}
+            </div>`;
         return html`
-            <div class="summary">
-                <p>
-                    ${t(this.hass, "device_list.summary", { on: onCount, total: devices.length })}
-                </p>
-                <button class="all-off" ?disabled=${onCount === 0} @click=${this.allOff}>
-                    ${t(this.hass, "device_list.all_off")}
-                </button>
-            </div>
-            <div class="grid" style="grid-template-columns: ${gridColumns(this.columns)}">
-                ${devices.map((device) => this.renderDevice(device))}
-            </div>
+            ${
+                switchable.length > 0
+                    ? html`<div class="summary">
+                              <p>
+                                  ${t(this.hass, "device_list.summary", {
+                                      on: onCount,
+                                      total: switchable.length,
+                                  })}
+                              </p>
+                              <button
+                                  class="all-off"
+                                  ?disabled=${onCount === 0}
+                                  aria-label=${t(this.hass, "device_list.all_off_label")}
+                                  title=${t(this.hass, "device_list.all_off_label")}
+                                  @click=${this.allOff}
+                              >
+                                  ${t(this.hass, "device_list.all_off")}
+                              </button>
+                          </div>
+                          ${grid(switchable)}`
+                    : nothing
+            }
+            ${
+                others.length > 0
+                    ? html`<h3 class="group-title ${switchable.length > 0 ? "divided" : ""}">
+                              ${t(this.hass, "device_list.switches")}
+                          </h3>
+                          ${grid(others)}`
+                    : nothing
+            }
         `;
     }
 
@@ -453,6 +520,17 @@ export class HaDashboardDeviceList extends LitElement {
                 cursor: default;
                 color: var(--hd-muted);
             }
+            .group-title {
+                margin: 0;
+                font-size: 13px;
+                font-weight: 500;
+                color: var(--hd-muted);
+            }
+            .group-title.divided {
+                margin-top: 6px;
+                padding-top: 16px;
+                border-top: 1px solid var(--hd-border);
+            }
             .grid {
                 display: grid;
                 gap: 10px;
@@ -488,7 +566,9 @@ export class HaDashboardDeviceList extends LitElement {
             .light.on .device-icon {
                 color: var(--hd-light-icon-on);
             }
-            .fan.on .device-icon {
+            .fan.on .device-icon,
+            .plug.on .device-icon,
+            .toggle.on .device-icon {
                 background: var(--hd-fan-icon-bg);
                 color: var(--hd-fan-icon);
             }
