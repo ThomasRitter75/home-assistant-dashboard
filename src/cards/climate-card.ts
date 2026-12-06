@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areasWithClimateSensors, findAreaSensor } from "../areas";
-import { cardBase, tokens, applyTheme } from "../theme";
+import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
 import { formatNumber, formatPercent, formatTime, percentSuffix, t } from "../localize/localize";
 import {
     appendLiveValue,
@@ -97,6 +97,7 @@ export class HaDashboardClimateCard extends LitElement {
         this.handleVisibilityChange = this.handleVisibilityChange.bind(this);
         this.hideCrowdedTicks = this.hideCrowdedTicks.bind(this);
         this.tickObserver = new ResizeObserver(this.hideCrowdedTicks);
+        enablePressedStates(this);
     }
 
     setConfig(config: ClimateCardConfig): void {
@@ -819,7 +820,7 @@ export class HaDashboardClimateCard extends LitElement {
             }
             .temperature-line {
                 stroke: var(--hd-temp-line);
-                stroke-width: 2;
+                stroke-width: 2.5;
             }
             /* Mirror the plot in right-to-left languages: "now" is on the left there.
                HA sets --scale-direction to -1 for those; works without :dir() */
@@ -892,13 +893,14 @@ export class HaDashboardClimateCard extends LitElement {
             }
             .key {
                 width: 14px;
+                border-radius: 2px;
             }
             .humidity-key {
                 height: 3px;
                 background: var(--hd-humidity);
             }
             .temperature-key {
-                height: 2px;
+                height: 3px;
                 background: var(--hd-temp-line);
             }
             .band-key {
@@ -936,6 +938,26 @@ export class HaDashboardClimateCard extends LitElement {
                 }
                 .stats dd {
                     font-size: 14px;
+                }
+            }
+
+            /* Hover and pressed states for unselected tabs; the selected (filled)
+               tab gets none. Hover only with a real pointer, so touch screens keep
+               no stuck hover */
+            @media (hover: hover) {
+                [role="tab"]:not([aria-selected="true"]):hover {
+                    background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
+                }
+            }
+            [role="tab"]:not([aria-selected="true"]):active {
+                background-image: linear-gradient(var(--hd-press), var(--hd-press));
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                [role="tab"]:not([aria-selected="true"]) {
+                    transition: transform 80ms ease-out;
+                }
+                [role="tab"]:not([aria-selected="true"]):active {
+                    transform: scale(0.97);
                 }
             }
         `,

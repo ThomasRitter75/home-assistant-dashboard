@@ -748,7 +748,9 @@ export class HaDashboardWeatherCard extends LitElement {
                 font-size: 11px;
                 color: var(--hd-muted);
             }
+            /* The line's scale in the line's colour, as in the climate card */
             .temperature-axis {
+                color: var(--hd-temp-text);
                 text-align: end;
             }
             .plot {

@@ -422,6 +422,11 @@ export class HaDashboardDeviceList extends LitElement {
                 font: inherit;
                 cursor: pointer;
             }
+            /* Pressed states replace the grey flash of mobile browsers */
+            button,
+            input {
+                -webkit-tap-highlight-color: transparent;
+            }
             button:focus-visible,
             input:focus-visible {
                 outline: 2px solid var(--hd-focus);
@@ -593,6 +598,35 @@ export class HaDashboardDeviceList extends LitElement {
             .empty {
                 color: var(--hd-muted);
                 font-size: 14px;
+            }
+
+            /* Hover and pressed states; after the other rules, so they win over the
+               background shorthand of filled buttons. Hover only with a real pointer,
+               so touch screens keep no stuck hover. The selected swatch gets none:
+               clicking it changes nothing */
+            .switch[aria-checked="true"] {
+                --hd-hover: var(--hd-hover-on-accent);
+                --hd-press: var(--hd-press-on-accent);
+            }
+            @media (hover: hover) {
+                .all-off:not(:disabled):hover,
+                .switch:not(:disabled):hover,
+                .swatch:not([aria-checked="true"]):hover {
+                    background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
+                }
+            }
+            .all-off:not(:disabled):active,
+            .switch:not(:disabled):active,
+            .swatch:not([aria-checked="true"]):active {
+                background-image: linear-gradient(var(--hd-press), var(--hd-press));
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                .all-off:not(:disabled) {
+                    transition: transform 80ms ease-out;
+                }
+                .all-off:not(:disabled):active {
+                    transform: scale(0.97);
+                }
             }
         `,
     ];

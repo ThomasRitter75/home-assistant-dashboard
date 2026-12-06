@@ -11,7 +11,7 @@ import {
 import "./room-card-editor";
 import "./device-list";
 import { parseColumns, type Columns } from "../editor-helpers";
-import { cardBase, tokens, applyTheme } from "../theme";
+import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
 import { co2WarnLevel, heatingState, type HeatingState } from "../climate";
 import { formatNumber, formatPercent, t, type TranslationKey } from "../localize/localize";
 import en from "../localize/languages/en.json";
@@ -24,6 +24,7 @@ import {
     presetIcons,
     radiatorIcon,
     windowOpenIcon,
+    checkIcon,
 } from "../icons";
 
 // Keys are Home Assistant config options, so they stay snake_case
@@ -138,6 +139,7 @@ export class HaDashboardRoomCard extends LitElement {
         super();
         // Bound once so the same function can be added and removed as listener
         this.handleOutsideClick = this.handleOutsideClick.bind(this);
+        enablePressedStates(this);
     }
 
     private handleOutsideClick(event: MouseEvent): void {
@@ -706,6 +708,13 @@ export class HaDashboardRoomCard extends LitElement {
                                   >
                                       ${this.renderIcon(presetIcons[preset] ?? presetIcons.none, 20, 1.7)}
                                       ${presetLabel(hass, climate, preset)}
+                                      ${
+                                          preset === active
+                                              ? html`<span class="check" aria-hidden="true"
+                                                    >${this.renderIcon(checkIcon, 16, 2)}</span
+                                                >`
+                                              : nothing
+                                      }
                                   </button>`,
                           )}
                       </div>`
@@ -1072,6 +1081,12 @@ export class HaDashboardRoomCard extends LitElement {
                 background: var(--hd-surface);
                 font-weight: 600;
             }
+            /* Not only fill and weight: a hovered option must not look selected */
+            .menu .check {
+                display: flex;
+                margin-inline-start: auto;
+                color: var(--hd-accent);
+            }
 
             /* Device popup */
             dialog {
@@ -1123,6 +1138,42 @@ export class HaDashboardRoomCard extends LitElement {
                 .preset-button {
                     width: 52px;
                     height: 52px;
+                }
+            }
+
+            /* Hover and pressed states; after the other rules, so they win over the
+               background shorthand of filled buttons. Hover only with a real pointer,
+               so touch screens keep no stuck hover */
+            /* Filled buttons take the overlay from their text colour, as HA's
+               ripple does; a light overlay would vanish on the yellow */
+            .round.light-on {
+                --hd-hover: var(--hd-hover-on-light);
+                --hd-press: var(--hd-press-on-light);
+            }
+            .round.fan-on {
+                --hd-hover: var(--hd-hover-on-accent);
+                --hd-press: var(--hd-press-on-accent);
+            }
+            @media (hover: hover) {
+                .round:hover,
+                .preset-button:hover,
+                .menu [role="option"]:hover {
+                    background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
+                }
+            }
+            .round:active,
+            .preset-button:active,
+            .menu [role="option"]:active {
+                background-image: linear-gradient(var(--hd-press), var(--hd-press));
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                .round,
+                .preset-button {
+                    transition: transform 80ms ease-out;
+                }
+                .round:active,
+                .preset-button:active {
+                    transform: scale(0.97);
                 }
             }
         `,
