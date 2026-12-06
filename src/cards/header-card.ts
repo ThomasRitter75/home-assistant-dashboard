@@ -330,13 +330,13 @@ export class HaDashboardHeaderCard extends LitElement {
                 border-radius: 50%;
             }
             .co2 .dot {
-                background: var(--hd-co2-dot);
+                background: var(--hd-warn);
             }
             .heating .dot {
                 background: var(--hd-heating);
             }
             .heating-idle .dot {
-                background: var(--hd-heating-idle-dot);
+                background: var(--hd-heating-idle);
             }
             .heating-off .dot {
                 background: var(--hd-muted);

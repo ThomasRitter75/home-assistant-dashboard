@@ -168,19 +168,28 @@ export function resolveTimeZone(hass: HomeAssistant | undefined): string | undef
     return browser;
 }
 
+function dateFormatter(
+    hass: HomeAssistant | undefined,
+    options: Intl.DateTimeFormatOptions,
+    locale = hassLanguage(hass),
+    timeZone = resolveTimeZone(hass),
+): Intl.DateTimeFormat {
+    try {
+        return new Intl.DateTimeFormat(locale, { ...options, timeZone });
+    } catch {
+        // Unknown locale or time zone: fall back to the browser defaults
+        return new Intl.DateTimeFormat(undefined, options);
+    }
+}
+
 function formatDate(
     hass: HomeAssistant | undefined,
     date: Date,
     options: Intl.DateTimeFormatOptions,
-    locale = hassLanguage(hass),
-    timeZone = resolveTimeZone(hass),
+    locale?: string,
+    timeZone?: string,
 ): string {
-    try {
-        return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(date);
-    } catch {
-        // Unknown locale or time zone: fall back to the browser defaults
-        return new Intl.DateTimeFormat(undefined, options).format(date);
-    }
+    return dateFormatter(hass, options, locale, timeZone).format(date);
 }
 
 /** Formats a time of day following the user's HA time format setting. */
@@ -206,14 +215,27 @@ export function formatWeekday(
 
 /**
  * Date with weekday, day and month in the user's language and time zone:
- * long "Sonntag, 6. Dezember", short "So., 6. Dez.".
+ * long "Sonntag, 6. Dezember", short "So, 6. Dez". The short form drops the
+ * abbreviation dot of weekday and month, as in the design; abbreviations
+ * with more than one dot (e.g. Thai "ธ.ค.") stay as they are.
  */
 export function formatLongDate(
     hass: HomeAssistant | undefined,
     date: Date,
     style: "long" | "short" = "long",
 ): string {
-    return formatDate(hass, date, { weekday: style, day: "numeric", month: style });
+    const formatter = dateFormatter(hass, { weekday: style, day: "numeric", month: style });
+    if (style === "long") {
+        return formatter.format(date);
+    }
+    return formatter
+        .formatToParts(date)
+        .map((part) =>
+            part.type === "weekday" || part.type === "month"
+                ? part.value.replace(/^([^.]+)\.$/, "$1")
+                : part.value,
+        )
+        .join("");
 }
 
 export interface ZonedParts {
