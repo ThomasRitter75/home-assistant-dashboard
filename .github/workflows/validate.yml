@@ -18,6 +18,12 @@ jobs:
             - run: npm run check:i18n
             - run: npm run typecheck
             - run: npm run build
+            - name: Check that the fonts were copied next to the bundle
+              run: |
+                  set -euo pipefail
+                  test -f dist/ha-dashboard-fonts-OFL.txt
+                  test -f dist/ha-dashboard-inter-latin.woff2
+                  test -f dist/ha-dashboard-space-grotesk-latin.woff2
 
     hacs:
         runs-on: ubuntu-latest

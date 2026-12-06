@@ -1,3 +1,4 @@
+import { registerFonts } from "./fonts";
 import "./cards/room-card";
 import "./cards/device-list-card";
 import "./cards/climate-card";
@@ -17,6 +18,8 @@ declare global {
         customCards?: CustomCardEntry[];
     }
 }
+
+registerFonts();
 
 // Card picker entries. hass is not available yet, so use the page language
 const language = documentLanguage();

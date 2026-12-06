@@ -21,6 +21,10 @@ Or manually:
 3. Download "HomeAssistant Dashboard". HACS registers the resource for you.
 4. Reload the browser.
 
+The cards bring their own fonts (Inter and Space Grotesk). They come with every release. If you install from a branch instead of a release, or copy only `ha-dashboard.js` by hand, the cards use the system font.
+
+When you add the resource by hand (Settings → Dashboards → ⋮ → Resources), choose the type **JavaScript module**. As a plain "JavaScript" resource the cards do not load.
+
 ## Room card
 
 Shows per room:
@@ -151,8 +155,17 @@ To copy a test build straight into Home Assistant, set `HA_WWW_DIR` (mounted Sam
 
 ## Release
 
-Publish a GitHub release with a tag `vX.Y.Z`. The workflow builds the bundle and attaches `ha-dashboard.js`, and HACS then offers the update.
+Publish a GitHub release with a tag `vX.Y.Z`. The workflow builds the bundle and attaches `ha-dashboard.js`, the font files and their licence, and HACS then offers the update.
 
 ## License
 
 MIT. The bundle includes [Lit](https://lit.dev) (BSD-3-Clause), whose license notice is kept in the built file.
+
+### Third-party fonts
+
+The release ships these fonts as separate files, taken from [Fontsource](https://fontsource.org):
+
+- [Inter](https://github.com/rsms/inter), © The Inter Project Authors
+- [Space Grotesk](https://github.com/floriankarsten/space-grotesk), © The Space Grotesk Project Authors
+
+Both are licensed under the [SIL Open Font License 1.1](https://openfont.org). The full licence text is in `ha-dashboard-fonts-OFL.txt` next to the bundle.

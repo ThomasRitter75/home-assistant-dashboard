@@ -11,8 +11,8 @@ import {
 import "./room-card-editor";
 import "./device-list";
 import { parseColumns, type Columns } from "../editor-helpers";
-import { tokens } from "../theme";
-import { formatNumber, t, type TranslationKey } from "../localize/localize";
+import { cardBase, tokens } from "../theme";
+import { formatNumber, formatPercent, t, type TranslationKey } from "../localize/localize";
 import en from "../localize/languages/en.json";
 import {
     closeIcon,
@@ -789,8 +789,10 @@ export class HaDashboardRoomCard extends LitElement {
                                           minimumFractionDigits: 1,
                                           maximumFractionDigits: 1,
                                       })
-                            }<span class="temperature-unit">
-                                ${temperatureReading?.unit ?? "°C"}</span
+                            }<span class="temperature-unit"
+                                >&nbsp;<bdi dir="ltr"
+                                    >${temperatureReading?.unit ?? "°C"}</bdi
+                                ></span
                             >
                         </p>
                         <div class="secondary">
@@ -801,13 +803,8 @@ export class HaDashboardRoomCard extends LitElement {
                                     title=${humidityTitle}
                                 >
                                     ${
-                                        humidity === undefined
-                                            ? "–"
-                                            : formatNumber(hass, humidity, {
-                                                  maximumFractionDigits: 0,
-                                              })
-                                    }
-                                    %${
+                                        humidity === undefined ? "–" : formatPercent(hass, humidity)
+                                    }${
                                         humidityStatus && !humidityInRange
                                             ? html`<span class="visually-hidden">
                                                   (${humidityStatus})</span
@@ -856,37 +853,18 @@ export class HaDashboardRoomCard extends LitElement {
 
     static override styles = [
         tokens,
+        cardBase,
         css`
-            :host {
-                display: block;
-                container-type: inline-size;
-            }
             /* The container query creates a stacking context: lift the whole
                card while its menu is open so later cards cannot cover it */
             :host([menu-open]) {
                 position: relative;
                 z-index: 1;
             }
-            .visually-hidden {
-                position: absolute;
-                width: 1px;
-                height: 1px;
-                overflow: hidden;
-                clip-path: inset(50%);
-                white-space: nowrap;
-            }
             ha-card {
                 display: flex;
                 flex-direction: column;
                 gap: 16px;
-                box-sizing: border-box;
-                padding: 22px;
-                background: var(--hd-card);
-                border: 1px solid var(--hd-border);
-                border-radius: var(--hd-radius);
-                box-shadow: none;
-                color: var(--hd-text);
-                font-family: var(--hd-font);
             }
             p,
             h3 {
@@ -895,10 +873,6 @@ export class HaDashboardRoomCard extends LitElement {
             button {
                 font: inherit;
                 cursor: pointer;
-            }
-            button:focus-visible {
-                outline: 2px solid var(--hd-focus);
-                outline-offset: 2px;
             }
             .hint {
                 color: var(--hd-muted);
@@ -965,7 +939,7 @@ export class HaDashboardRoomCard extends LitElement {
             .round {
                 width: 44px;
                 height: 44px;
-                border-radius: 12px;
+                border-radius: var(--hd-radius-sm);
                 display: grid;
                 place-items: center;
                 padding: 0;
@@ -1048,7 +1022,7 @@ export class HaDashboardRoomCard extends LitElement {
             .preset-button {
                 width: 64px;
                 height: 64px;
-                border-radius: 16px;
+                border-radius: var(--hd-radius-md);
                 display: flex;
                 flex-direction: column;
                 align-items: center;
@@ -1083,7 +1057,7 @@ export class HaDashboardRoomCard extends LitElement {
                 gap: 2px;
                 background: var(--hd-card);
                 border: 1px solid var(--hd-border);
-                border-radius: 16px;
+                border-radius: var(--hd-radius-md);
                 box-shadow: var(--hd-menu-shadow);
             }
             .menu [role="option"] {
@@ -1093,7 +1067,7 @@ export class HaDashboardRoomCard extends LitElement {
                 min-height: 44px;
                 padding: 0 12px;
                 border: 0;
-                border-radius: 10px;
+                border-radius: var(--hd-radius-xs);
                 background: transparent;
                 color: var(--hd-text);
                 font-size: 14px;
@@ -1146,10 +1120,7 @@ export class HaDashboardRoomCard extends LitElement {
             }
 
             /* Narrow cards, e.g. on phones */
-            @container (max-width: 340px) {
-                ha-card {
-                    padding: 16px;
-                }
+            @container (max-width: 400px) {
                 .temperature {
                     font-size: 42px;
                 }

@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areaDevices } from "../areas";
-import { tokens } from "../theme";
+import { cardBase, tokens } from "../theme";
 import { t } from "../localize/localize";
 import { parseColumns, type Columns } from "../editor-helpers";
 import "./device-list";
@@ -119,7 +119,7 @@ export class HaDashboardDeviceListCard extends LitElement {
         }
         const name = config.name ?? (config.area ? hass.areas?.[config.area]?.name : undefined);
         return html`<ha-card>
-            ${name ? html`<h3>${name}</h3>` : nothing}
+            ${name ? html`<h3 class="section-title">${name}</h3>` : nothing}
             <ha-dashboard-device-list
                 .hass=${hass}
                 .entities=${this.devices}
@@ -130,27 +130,12 @@ export class HaDashboardDeviceListCard extends LitElement {
 
     static override styles = [
         tokens,
+        cardBase,
         css`
             ha-card {
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
-                box-sizing: border-box;
-                padding: 18px;
-                background: var(--hd-card);
-                border: 1px solid var(--hd-border);
-                border-radius: var(--hd-radius);
-                box-shadow: none;
-                color: var(--hd-text);
-                font-family: var(--hd-font);
-            }
-            h3 {
-                margin: 0;
-                font-size: 12px;
-                font-weight: 600;
-                letter-spacing: 0.08em;
-                text-transform: uppercase;
-                color: var(--hd-muted);
             }
             .hint {
                 margin: 0;

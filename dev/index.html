@@ -129,6 +129,11 @@
             function render(language) {
                 document.documentElement.lang = language;
                 document.documentElement.dir = rightToLeft.includes(language) ? "rtl" : "ltr";
+                // Set by HA itself for right-to-left languages
+                document.documentElement.style.setProperty(
+                    "--scale-direction",
+                    rightToLeft.includes(language) ? "-1" : "1",
+                );
                 const grid = document.getElementById("grid");
                 const lights = document.getElementById("lights");
                 grid.replaceChildren();
