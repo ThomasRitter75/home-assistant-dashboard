@@ -1,8 +1,8 @@
 # HomeAssistant Dashboard
 
-Cards for Home Assistant: room cards with temperature, humidity and CO₂. Climate history, weather and a device list will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
+Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating status, thermostat presets and buttons for lights and fan. Climate history, weather and a device list will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
 
-> Early development version. Included so far: the room card (basic readings).
+> Early development version. Included so far: the room card.
 
 ## Installation via HACS
 
@@ -17,6 +17,13 @@ Or manually:
 
 ## Room card
 
+Shows per room:
+
+- **Status icons** below the name: heating (orange = heating, grey = idle, crossed out = off) and an open window. Built for [Better Thermostat](https://github.com/KartoffelToby/better_thermostat), works with any climate entity.
+- **Buttons** for the lights of the room (on/off only, so [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) keeps control of brightness and colour) and for a fan, if there is one.
+- **Temperature, humidity and CO₂.** CO₂ above 900 ppm turns orange, humidity outside the target range is underlined.
+- **Preset button** with the thermostat's presets plus "Off".
+
 Add it like any built-in card. The _Sections_ dashboard layout works well: it shows several columns on large screens and stacks the cards on phones.
 
 To add a card: _Edit dashboard → Add card → "Home: Room card"_. Everything is set in the visual editor, no YAML needed.
@@ -24,6 +31,8 @@ To add a card: _Edit dashboard → Add card → "Home: Room card"_. Everything i
 - **Area:** pre-filled with the first area that has climate sensors.
 - **Sensors:** leave them empty and the card picks the area's temperature, humidity and CO₂ sensor on its own (the editor shows which one). If a room has several sensors of a kind, choose the one you want.
 - **Humidity target:** minimum and maximum in %, default 40–60.
+- **Thermostat, lights, fan:** taken from the area unless you pick them. Lights: all lights of the area by default.
+- **Window contact:** by default the one Better Thermostat reports. Pick a window sensor to use that instead.
 
 The same options in YAML, if you prefer:
 
@@ -35,12 +44,16 @@ humidity_min: 40
 humidity_max: 60
 ```
 
-| Option                           | Meaning                                               |
-| -------------------------------- | ----------------------------------------------------- |
-| `area`                           | Area whose sensors are picked automatically           |
-| `name`                           | Display name (default: the area's name)               |
-| `temperature`, `humidity`, `co2` | Use a specific sensor instead of the automatic choice |
-| `humidity_min`, `humidity_max`   | Target humidity range in %, default 40–60             |
+| Option                           | Meaning                                                    |
+| -------------------------------- | ---------------------------------------------------------- |
+| `area`                           | Area whose sensors are picked automatically                |
+| `name`                           | Display name (default: the area's name)                    |
+| `temperature`, `humidity`, `co2` | Use a specific sensor instead of the automatic choice      |
+| `humidity_min`, `humidity_max`   | Target humidity range in %, default 40–60                  |
+| `climate`                        | Thermostat (climate entity) for heating status and presets |
+| `lights`                         | List of lights for the light button                        |
+| `fan`                            | Fan entity for the fan button                              |
+| `window`                         | Window or door sensor for the window icon                  |
 
 ## Languages
 

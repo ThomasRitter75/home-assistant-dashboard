@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
-import { findAreaSensor } from "../areas";
+import { areaEntities, findAreaClimate, findAreaEntity, findAreaSensor } from "../areas";
 import { t, type TranslationKey } from "../localize/localize";
 import type { RoomCardConfig } from "./room-card";
 
@@ -40,6 +40,14 @@ function percentField(name: string): SchemaItem {
     };
 }
 
+// Entity fields that fall back to the first entity of a domain in the area
+// Single entities found in the area when the field is empty
+const areaEntityFinders: Record<string, (hass: HomeAssistant, area: string) => string | undefined> =
+    {
+        climate: findAreaClimate,
+        fan: (hass, area) => findAreaEntity(hass, area, "fan"),
+    };
+
 const schema: SchemaItem[] = [
     { name: "area", selector: { area: {} } },
     { name: "name", selector: { text: {} } },
@@ -48,6 +56,17 @@ const schema: SchemaItem[] = [
     sensorField("co2"),
     percentField("humidity_min"),
     percentField("humidity_max"),
+    { name: "climate", selector: { entity: { filter: { domain: "climate" } } } },
+    { name: "lights", selector: { entity: { multiple: true, filter: { domain: "light" } } } },
+    { name: "fan", selector: { entity: { filter: { domain: "fan" } } } },
+    {
+        name: "window",
+        selector: {
+            entity: {
+                filter: { domain: "binary_sensor", device_class: ["window", "door", "opening"] },
+            },
+        },
+    },
 ];
 
 /**
@@ -79,20 +98,37 @@ export class HaDashboardRoomCardEditor extends LitElement {
         return t(this.hass, `editor.${item.name}` as TranslationKey);
     }
 
+    /** Helper text below empty entity fields: what the card picks on its own. */
     private computeHelper(item: SchemaItem): string | undefined {
-        if (!isSensorKey(item.name) || !this.config || this.config[item.name]) {
+        const { config, hass } = this;
+        const name = item.name;
+        const value = config?.[name as keyof RoomCardConfig];
+        if (!config || !hass || (Array.isArray(value) ? value.length > 0 : value)) {
             return undefined;
         }
-        const area = this.config.area;
-        const automatic =
-            area && this.hass
-                ? findAreaSensor(this.hass, area, sensorDeviceClasses[item.name])
-                : undefined;
-        if (!automatic) {
-            return t(this.hass, "editor.auto_none");
+        if (name === "window") {
+            return t(hass, "editor.auto_window");
         }
-        const label = this.hass?.states[automatic]?.attributes.friendly_name ?? automatic;
-        return t(this.hass, "editor.auto", { entity: label });
+        if (name === "lights") {
+            const count = config.area ? areaEntities(hass, config.area, "light").length : 0;
+            return t(hass, "editor.auto_lights", { count });
+        }
+
+        let automatic: string | undefined;
+        if (isSensorKey(name)) {
+            automatic = config.area
+                ? findAreaSensor(hass, config.area, sensorDeviceClasses[name])
+                : undefined;
+        } else if (Object.hasOwn(areaEntityFinders, name)) {
+            automatic = config.area ? areaEntityFinders[name](hass, config.area) : undefined;
+        } else {
+            return undefined;
+        }
+        if (!automatic) {
+            return t(hass, isSensorKey(name) ? "editor.auto_none" : "editor.auto_none_entity");
+        }
+        const label = hass.states[automatic]?.attributes.friendly_name ?? automatic;
+        return t(hass, "editor.auto", { entity: label });
     }
 
     protected override render() {
@@ -127,7 +163,11 @@ export class HaDashboardRoomCardEditor extends LitElement {
 /** Drops empty values so that cleared fields fall back to automatic detection. */
 export function cleanConfig(config: RoomCardConfig): RoomCardConfig {
     const entries = Object.entries(config).filter(
-        ([, value]) => value !== undefined && value !== null && value !== "",
+        ([, value]) =>
+            value !== undefined &&
+            value !== null &&
+            value !== "" &&
+            !(Array.isArray(value) && value.length === 0),
     );
     return Object.fromEntries(entries) as RoomCardConfig;
 }

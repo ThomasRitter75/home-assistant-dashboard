@@ -15,6 +15,8 @@ export interface HassEntityRegistryEntry {
     area_id?: string | null;
     hidden?: boolean;
     entity_category?: string | null;
+    /** Integration that provides the entity, e.g. "better_thermostat" */
+    platform?: string;
 }
 
 export interface HassDeviceRegistryEntry {
@@ -40,9 +42,24 @@ export interface HomeAssistant {
     locale?: {
         language: string;
         number_format?:
-            "language" | "system" | "comma_decimal" | "decimal_comma" | "space_comma" | "none";
+            | "language"
+            | "system"
+            | "comma_decimal"
+            | "decimal_comma"
+            | "space_comma"
+            | "quote_decimal"
+            | "none";
     };
     themes: { darkMode: boolean };
+    /**
+     * Translated attribute value, including translations of custom
+     * integrations (HA 2023.9+). Not available in the local preview.
+     */
+    formatEntityAttributeValue?(
+        entityState: HassEntityState,
+        attribute: string,
+        value?: unknown,
+    ): string;
     callService(
         domain: string,
         service: string,

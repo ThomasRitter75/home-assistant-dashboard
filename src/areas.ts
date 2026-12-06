@@ -52,6 +52,27 @@ export function findAreaSensor(
     return available ?? candidates[0];
 }
 
+/** First entity of a domain in an area, sorted by entity ID. */
+export function findAreaEntity(
+    hass: HomeAssistant,
+    areaId: string,
+    domain: string,
+): string | undefined {
+    return areaEntities(hass, areaId, domain).sort()[0];
+}
+
+/**
+ * Thermostat of an area. Better Thermostat entities win over the raw valve
+ * entities it controls, which usually sit in the same area.
+ */
+export function findAreaClimate(hass: HomeAssistant, areaId: string): string | undefined {
+    const candidates = areaEntities(hass, areaId, "climate").sort();
+    const betterThermostat = candidates.find(
+        (entityId) => hass.entities[entityId]?.platform === "better_thermostat",
+    );
+    return betterThermostat ?? candidates[0];
+}
+
 /** Areas that have a temperature or humidity sensor, in registry order. */
 export function areasWithClimateSensors(hass: HomeAssistant): string[] {
     return Object.values(hass.areas ?? {})

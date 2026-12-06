@@ -1,0 +1,28 @@
+// SVG path data for the 24 × 24 icons used by the cards
+
+// Filled status icons
+export const radiatorIcon =
+    "M3.5 6.5a2 2 0 0 1 4 0V17a2 2 0 0 1-4 0zM10 6.5a2 2 0 0 1 4 0V17a2 2 0 0 1-4 0zM16.5 6.5a2 2 0 0 1 4 0V17a2 2 0 0 1-4 0zM1.5 18.5h2v2h-2zM20.5 18.5h2v2h-2z";
+export const doorOpenIcon =
+    "M5 2h11v20H5zM13 11.5a1.25 1.25 0 1 0 0 2.5a1.25 1.25 0 1 0 0-2.5zM17.5 4H20v16h-2.5z";
+export const windowOpenIcon =
+    "M4 2h16v20H4zM6.5 4.5v6h4.25v-6zM13.25 4.5v6h4.25v-6zM6.5 13v6.5h4.25V13zM13.25 13v6.5h4.25V13z";
+
+// Outline button icons
+export const lightIcon =
+    "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z";
+export const fanIcon =
+    "M12 10c0-4 1-7 4-7s2 4-2 7M14 12c4 0 7 1 7 4s-4 2-7-2M12 14c0 4-1 7-4 7s-2-4 2-7M10 12c-4 0-7-1-7-4s4-2 7 2M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0";
+
+// Outline preset icons, keyed by climate preset mode
+export const presetIcons: Record<string, string> = {
+    none: "M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 12l4-3",
+    comfort: "M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M3 11h18v5H3zM5 16v3M19 16v3",
+    home: "M3 11l9-7 9 7M5 10v10h14V10",
+    eco: "M5 19c0-8 6-14 15-14 0 9-6 15-14 15M5 19l7-7",
+    sleep: "M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z",
+    away: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
+    activity: "M3 12h4l3-8 4 16 3-8h4",
+    boost: "M12 3c3 4 6 6 6 10a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 3 3 3 0-3-1-5 0-7z",
+    off: "M12 3v9M6.3 6.3a8 8 0 1 0 11.4 0",
+};
