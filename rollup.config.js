@@ -10,7 +10,8 @@ const packageJson = JSON.parse(readFileSync("./package.json", "utf8"));
 const isDev = Boolean(process.env.DEV);
 
 // Fonts shipped next to the bundle (OFL-1.1, files from Fontsource). Space
-// Grotesk is only used for numbers, so the Latin subset is enough
+// Grotesk 500 is used for numbers, so Latin is enough; 600 is used for the
+// header title, which may hold accented letters. It has no Cyrillic or Greek
 const fontSources = [
     {
         family: "HD Inter",
@@ -29,6 +30,15 @@ const fontSources = [
         file: (subset) =>
             `node_modules/@fontsource/space-grotesk/files/space-grotesk-${subset}-500-normal.woff2`,
         name: (subset) => `ha-dashboard-space-grotesk-${subset}.woff2`,
+    },
+    {
+        family: "HD Space Grotesk",
+        weight: "600",
+        css: "node_modules/@fontsource/space-grotesk/600.css",
+        subsets: ["latin", "latin-ext"],
+        file: (subset) =>
+            `node_modules/@fontsource/space-grotesk/files/space-grotesk-${subset}-600-normal.woff2`,
+        name: (subset) => `ha-dashboard-space-grotesk-${subset}-600.woff2`,
     },
 ];
 const fontLicenses = [

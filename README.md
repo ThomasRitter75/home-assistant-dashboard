@@ -25,6 +25,37 @@ The cards bring their own fonts (Inter and Space Grotesk). They come with every 
 
 When you add the resource by hand (Settings → Dashboards → ⋮ → Resources), choose the type **JavaScript module**. As a plain "JavaScript" resource the cards do not load.
 
+## Header card
+
+The top of the dashboard: date and time, a title and status chips for the whole home. It sits on the page background without a card frame.
+
+- **Date and time:** long on wide screens ("Sunday, December 6 · 01:18"), short on phones. The time follows your Home Assistant time format and updates every minute.
+- **Status chips**, the most important first:
+    - **CO₂:** rooms whose CO₂ sensor is above the threshold (default 900 ppm).
+    - **Heating:** rooms whose thermostat is heating; otherwise "Heating idle" or "Heating off". One thermostat per area, Better Thermostat preferred, as in the room card.
+    - **Lights:** how many lights are on. Light groups count as their lamps, so a group never counts twice. Hidden entities and entity categories (config, diagnostic) are left out.
+
+On phones only the first chip is shown. A chip without anything to report is not shown at all.
+
+Groups from ZHA or Zigbee2MQTT carry no marker Home Assistant exposes; if such a group is counted as an extra light, add it under _Ignore these entities_.
+
+Add it with _Edit dashboard → Add card → "Home: Header"_. In a sections dashboard, make its section span the full width (Home Assistant 2024.10 and newer) so the header runs across the page.
+
+| Option             | Meaning                                                          |
+| ------------------ | ---------------------------------------------------------------- |
+| `title`            | Title (default: "Home" in your language)                         |
+| `show_date`        | Show the date (default `true`)                                   |
+| `show_clock`       | Show the time (default `true`)                                   |
+| `chips`            | Which chips may appear: `lights`, `heating`, `co2` (default all) |
+| `co2_threshold`    | CO₂ in ppm from which a room counts as elevated (default 900)    |
+| `exclude_entities` | Entities to leave out, e.g. a light group                        |
+| `exclude_areas`    | Areas to leave out completely                                    |
+
+```yaml
+type: custom:ha-dashboard-header-card
+chips: [co2, heating]
+```
+
 ## Room card
 
 Shows per room:
@@ -152,6 +183,7 @@ Unknown languages fall back to English. Corrections are welcome.
 
 1. Copy `src/localize/languages/en.json` to `<code>.json`, using the language code Home Assistant uses (for example `pt-BR` or `zh-Hant`).
 2. Translate the values and keep placeholders such as `{min}` unchanged.
+   Keys ending in `_one`, `_other` and so on are plural forms: give every form your language uses (`npm run check:i18n` lists the missing ones). Languages without plural forms, such as Japanese, only need `_other`.
 3. Register the file in `src/localize/languages.ts`.
 4. Run `npm run check:i18n`. It reports missing keys, unknown keys and changed placeholders.
 
