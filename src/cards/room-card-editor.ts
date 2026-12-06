@@ -32,9 +32,19 @@ interface EntityKind {
 }
 
 const windowClasses = ["window", "door", "opening"];
-// Switches and toggles for the popup; automations (on = enabled) and
-// stateless scripts, buttons or scenes would be traps in a room popup
-const popupDomains = ["switch", "input_boolean"];
+// Everything that turns on and off with its own turn_on and turn_off services
+// (for an automation that means enabled or disabled). Lights and fans added
+// here get their full controls in the popup
+const popupDomains = [
+    "switch",
+    "input_boolean",
+    "light",
+    "fan",
+    "automation",
+    "siren",
+    "humidifier",
+    "remote",
+];
 
 const entityFields: Record<string, EntityKind> = {
     temperature: { domain: "sensor", deviceClass: ["temperature"] },

@@ -25,11 +25,8 @@ export const tokens = css`
         --hd-light-icon-on: #3b2a07;
         --hd-fan-icon-bg: #dbe7fb;
         --hd-fan-icon: #1d4fa8;
-        --hd-switch-off: #c9ced6;
-        /* Accent for switches, sliders and the selected swatch; the same in the night */
+        /* Accent for sliders, the check mark and the selected swatch; the same in the night */
         --hd-accent: #2f6fd6;
-        --hd-switch-knob: #ffffff;
-        --hd-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
         --hd-swatch-border: rgba(0, 0, 0, 0.12);
         --hd-backdrop: rgba(15, 20, 30, 0.4);
         --hd-focus: #2f6fd6;
@@ -86,8 +83,6 @@ export const tokens = css`
         --hd-muted: #9aa0aa;
         --hd-fan-icon-bg: #1c2a44;
         --hd-fan-icon: #6b9bf0;
-        --hd-switch-off: #3a3f49;
-        --hd-switch-knob-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
         --hd-swatch-border: rgba(255, 255, 255, 0.18);
         --hd-backdrop: rgba(0, 0, 0, 0.6);
         --hd-focus: #6b9bf0;

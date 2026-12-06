@@ -10,6 +10,7 @@ import {
 } from "../areas";
 import "./room-card-editor";
 import "./device-list";
+import { openMoreInfo, tapHold } from "../actions";
 import { parseColumns, type Columns } from "../editor-helpers";
 import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
 import { co2WarnLevel, heatingState, type HeatingState } from "../climate";
@@ -77,6 +78,8 @@ interface StatusBadge {
     icon: string;
     className: string;
     slashed: boolean;
+    /** Entity whose detail dialog opens on a click. */
+    entity?: string;
 }
 
 // Popup width per column count: tile width, gap and dialog padding
@@ -339,6 +342,7 @@ export class HaDashboardRoomCard extends LitElement {
                 icon: radiatorIcon,
                 className: `heating-${heating}`,
                 slashed: heating === "off",
+                entity: climate?.entity_id,
             });
         }
         if (this.windowOpen(climate)) {
@@ -506,6 +510,16 @@ export class HaDashboardRoomCard extends LitElement {
         }
     }
 
+    /**
+     * A device in the popup asks for Home Assistant's detail dialog. Our modal
+     * dialog would sit above it and make it inert, so it closes first; the
+     * event goes on to Home Assistant.
+     */
+    private handleMoreInfo(): void {
+        this.dialog?.close();
+        this.popupOpen = false;
+    }
+
     /** The dialog closed itself, e.g. with Escape. */
     private handleDialogClose(): void {
         this.popupOpen = false;
@@ -542,6 +556,7 @@ export class HaDashboardRoomCard extends LitElement {
             aria-labelledby="popup-title"
             style="--popup-width: ${this.popupWidth(columns)}"
             @close=${this.handleDialogClose}
+            @hass-more-info=${this.handleMoreInfo}
             @pointerdown=${this.handleDialogPointerDown}
             @click=${this.handleDialogClick}
         >
@@ -644,19 +659,32 @@ export class HaDashboardRoomCard extends LitElement {
             <path class="slash-gap" d="M3.5 3.5l17 17" />
             <path class="slash" d="M3.5 3.5l17 17" />
         `;
-        return html`<li class=${badge.className} title=${badge.label}>
-            <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                fill-rule="evenodd"
-                role="img"
-                aria-label=${badge.label}
+        const icon = html`<svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            fill-rule="evenodd"
+            role="img"
+            aria-label=${badge.label}
+        >
+            <path d=${badge.icon} />
+            ${badge.slashed ? slash : nothing}
+        </svg>`;
+        const entity = badge.entity;
+        if (!entity) {
+            return html`<li class=${badge.className} title=${badge.label}>${icon}</li>`;
+        }
+        const label = `${badge.label} – ${t(this.hass, "actions.show_details")}`;
+        return html`<li class=${badge.className}>
+            <button
+                class="badge-button"
+                aria-label=${label}
+                title=${label}
+                @click=${(event: Event) => openMoreInfo(event.currentTarget as HTMLElement, entity)}
             >
-                <path d=${badge.icon} />
-                ${badge.slashed ? slash : nothing}
-            </svg>
+                ${icon}
+            </button>
         </li>`;
     }
 
@@ -677,6 +705,10 @@ export class HaDashboardRoomCard extends LitElement {
             const text = t(this.hass, key, { room: name });
             return unavailable ? `${text} – ${t(this.hass, "device_list.unavailable")}` : text;
         };
+        // The hold hint on a line of its own, so it does not chain dashes
+        const hint = (text: string) => `${text}\n${t(this.hass, "actions.hold_for_details")}`;
+        // Holding the bulb shows the primary light, or the first light
+        const detailLight = this.resolved.primaryLight ?? lights[0];
         return html`<div class="buttons">
             ${
                 lights.length > 0
@@ -685,8 +717,11 @@ export class HaDashboardRoomCard extends LitElement {
                           aria-pressed=${String(lightsOn)}
                           aria-disabled=${String(lightsUnavailable)}
                           aria-label=${label("room_card.light_button", lightsUnavailable)}
-                          title=${label("room_card.light_button", lightsUnavailable)}
-                          @click=${this.toggleLights}
+                          title=${hint(label("room_card.light_button", lightsUnavailable))}
+                          ${tapHold(
+                              () => void this.toggleLights(),
+                              () => openMoreInfo(this, detailLight),
+                          )}
                       >
                           ${this.renderIcon(lightIcon, 22)}
                       </button>`
@@ -699,8 +734,11 @@ export class HaDashboardRoomCard extends LitElement {
                           aria-pressed=${String(fanOn)}
                           aria-disabled=${String(fanUnavailable)}
                           aria-label=${label("room_card.fan_button", fanUnavailable)}
-                          title=${label("room_card.fan_button", fanUnavailable)}
-                          @click=${this.toggleFan}
+                          title=${hint(label("room_card.fan_button", fanUnavailable))}
+                          ${tapHold(
+                              () => void this.toggleFan(),
+                              () => openMoreInfo(this, fan.entity_id),
+                          )}
                       >
                           ${this.renderIcon(fanIcon, 22)}
                       </button>`
@@ -958,6 +996,23 @@ export class HaDashboardRoomCard extends LitElement {
             .badges li {
                 display: flex;
             }
+            /* The radiator opens the thermostat's detail dialog; the icon
+               keeps its size, the button shape is 33 px and takes taps on 44 px */
+            .badge-button {
+                position: relative;
+                margin: -8px;
+                padding: 8px;
+                border: 0;
+                border-radius: var(--hd-radius-xs);
+                display: flex;
+                background: transparent;
+                color: inherit;
+            }
+            .badge-button::before {
+                content: "";
+                position: absolute;
+                inset: -5.5px;
+            }
             .heating-heating {
                 color: var(--hd-heating);
             }
@@ -991,6 +1046,10 @@ export class HaDashboardRoomCard extends LitElement {
                 gap: 8px;
             }
             .round {
+                /* Holding the bulb or fan must not open the iOS callout */
+                -webkit-touch-callout: none;
+                -webkit-user-select: none;
+                user-select: none;
                 width: 44px;
                 height: 44px;
                 border-radius: var(--hd-radius-sm);
@@ -1214,22 +1273,26 @@ export class HaDashboardRoomCard extends LitElement {
             }
             @media (hover: hover) {
                 .round:not([aria-disabled="true"]):hover,
+                .badge-button:hover,
                 .preset-button:hover,
                 .menu [role="option"]:hover {
                     background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
                 }
             }
             .round:not([aria-disabled="true"]):active,
+            .badge-button:active,
             .preset-button:active,
             .menu [role="option"]:active {
                 background-image: linear-gradient(var(--hd-press), var(--hd-press));
             }
             @media (prefers-reduced-motion: no-preference) {
                 .round,
+                .badge-button,
                 .preset-button {
                     transition: transform 80ms ease-out;
                 }
                 .round:not([aria-disabled="true"]):active,
+                .badge-button:active,
                 .preset-button:active {
                     transform: scale(0.97);
                 }
