@@ -32,6 +32,12 @@ export const tokens = css`
         --hd-cooling: #1d4fa8;
         --hd-warn: #d9822b;
         --hd-ok: #187a62;
+        --hd-dry-bg: #fdeedd;
+        --hd-dry-text: #9a4d00;
+        --hd-humid-bg: #e3ecfb;
+        --hd-humid-text: #1d4fa8;
+        --hd-in-range-bg: #dff3ec;
+        --hd-in-range-text: #13694f;
         --hd-font: "Inter", system-ui, sans-serif;
         --hd-font-num: "Space Grotesk", "Inter", system-ui, sans-serif;
     }
