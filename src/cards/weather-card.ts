@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
-import { cardBase, tokens } from "../theme";
+import { cardBase, tokens, applyTheme } from "../theme";
 import {
     formatNumber,
     formatPercent,
@@ -239,6 +239,7 @@ export class HaDashboardWeatherCard extends LitElement {
 
     /** Skips re-rendering when the weather entity did not change. */
     protected override shouldUpdate(changed: PropertyValues): boolean {
+        applyTheme(this, this.hass);
         if (changed.size !== 1 || !changed.has("hass")) {
             return true;
         }

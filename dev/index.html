@@ -11,6 +11,15 @@
                 font-family: Inter, system-ui, sans-serif;
                 color: #16191f;
             }
+            /* Page colours as HA's dark mode would set them */
+            body.dark {
+                background: #0f1115;
+                color: #e8eaed;
+            }
+            body.dark p,
+            body.dark label {
+                color: #9aa0aa;
+            }
             header {
                 padding: 20px 24px 8px;
                 display: flex;
@@ -87,6 +96,7 @@
                 >Language
                 <select id="lang"></select>
             </label>
+            <label><input type="checkbox" id="dark" /> Night mode</label>
         </header>
         <h2>Header card (wide, and as on a phone)</h2>
         <div id="header"></div>
@@ -136,7 +146,13 @@
             ];
             const rightToLeft = ["ar"];
             const select = document.getElementById("lang");
-            const initial = new URLSearchParams(location.search).get("lang") ?? "en";
+            const params = new URLSearchParams(location.search);
+            const initial = params.get("lang") ?? "en";
+            const darkBox = document.getElementById("dark");
+            darkBox.checked = params.get("dark") === "1";
+            // Set by render(): pass a new hass to every card, and read the current one
+            let currentUpdate;
+            let currentHass;
             for (const language of languages) {
                 select.append(new Option(language, language, false, language === initial));
             }
@@ -162,13 +178,19 @@
                 const cards = [];
 
                 // Service calls in the test data hand back a new hass object
+                // The checkbox wins over the mock's own dark mode, as HA's setting would
                 function update(hass) {
+                    const themed = { ...hass, themes: { darkMode: darkBox.checked } };
                     for (const card of cards) {
-                        card.hass = hass;
+                        card.hass = themed;
                     }
                 }
+                currentUpdate = update;
+                currentHass = () => cards[0]?.hass;
 
-                const hass = mockHass(language, update);
+                const dark = darkBox.checked;
+                document.body.classList.toggle("dark", dark);
+                const hass = mockHass(language, update, { dark });
                 for (let index = 0; index < 2; index += 1) {
                     const card = document.createElement("ha-dashboard-header-card");
                     card.setConfig({ type: "custom:ha-dashboard-header-card" });
@@ -206,9 +228,18 @@
                 }
             }
 
-            select.addEventListener("change", () => {
-                history.replaceState(null, "", `?lang=${select.value}`);
+            function changed() {
+                const dark = darkBox.checked ? "&dark=1" : "";
+                history.replaceState(null, "", `?lang=${select.value}${dark}`);
                 render(select.value);
+            }
+            select.addEventListener("change", changed);
+            // Switch live, like HA does at sunset: only the themes change
+            darkBox.addEventListener("change", () => {
+                const dark = darkBox.checked ? "&dark=1" : "";
+                history.replaceState(null, "", `?lang=${select.value}${dark}`);
+                document.body.classList.toggle("dark", darkBox.checked);
+                currentUpdate(currentHass());
             });
             render(initial);
         </script>

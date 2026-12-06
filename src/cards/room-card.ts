@@ -11,7 +11,7 @@ import {
 import "./room-card-editor";
 import "./device-list";
 import { parseColumns, type Columns } from "../editor-helpers";
-import { cardBase, tokens } from "../theme";
+import { cardBase, tokens, applyTheme } from "../theme";
 import { co2WarnLevel, heatingState, type HeatingState } from "../climate";
 import { formatNumber, formatPercent, t, type TranslationKey } from "../localize/localize";
 import en from "../localize/languages/en.json";
@@ -184,6 +184,7 @@ export class HaDashboardRoomCard extends LitElement {
 
     /** Skips re-rendering when none of the card's entities changed. */
     protected override shouldUpdate(changed: PropertyValues): boolean {
+        applyTheme(this, this.hass);
         if (changed.size !== 1 || !changed.has("hass")) {
             return true;
         }
@@ -937,6 +938,10 @@ export class HaDashboardRoomCard extends LitElement {
                 background: var(--hd-surface);
                 color: var(--hd-muted);
             }
+            /* The popup has the page colour, so its close button needs the card colour */
+            .popup-head .round {
+                background: var(--hd-card);
+            }
             .round.light-on {
                 border-color: var(--hd-light-on);
                 background: var(--hd-light-on);
@@ -1046,7 +1051,7 @@ export class HaDashboardRoomCard extends LitElement {
                 flex-direction: column;
                 gap: 2px;
                 background: var(--hd-card);
-                border: 1px solid var(--hd-border);
+                border: 1px solid var(--hd-menu-border);
                 border-radius: var(--hd-radius-md);
                 box-shadow: var(--hd-menu-shadow);
             }
@@ -1083,7 +1088,8 @@ export class HaDashboardRoomCard extends LitElement {
                 box-shadow: var(--hd-menu-shadow);
             }
             dialog::backdrop {
-                background: var(--hd-backdrop);
+                /* ::backdrop inherits custom properties only in newer browsers */
+                background: var(--hd-backdrop, rgba(15, 20, 30, 0.4));
             }
             .popup {
                 display: flex;

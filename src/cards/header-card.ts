@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
-import { cardBase, tokens } from "../theme";
+import { cardBase, tokens, applyTheme } from "../theme";
 import { formatLongDate, formatTime, t } from "../localize/localize";
 import { co2WarnLevel } from "../climate";
 import {
@@ -187,6 +187,7 @@ export class HaDashboardHeaderCard extends LitElement {
      * changes a chip; brightness or colour changes of lights never do.
      */
     protected override shouldUpdate(changed: PropertyValues): boolean {
+        applyTheme(this, this.hass);
         if (changed.size !== 1 || !changed.has("hass")) {
             this.updateChips();
             return true;

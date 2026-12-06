@@ -2,7 +2,7 @@ import { LitElement, css, html, nothing, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areaDevices } from "../areas";
-import { cardBase, tokens } from "../theme";
+import { cardBase, tokens, applyTheme } from "../theme";
 import { t } from "../localize/localize";
 import { parseColumns, type Columns } from "../editor-helpers";
 import "./device-list";
@@ -67,6 +67,7 @@ export class HaDashboardDeviceListCard extends LitElement {
 
     /** Skips re-rendering when none of the listed devices changed. */
     protected override shouldUpdate(changed: PropertyValues): boolean {
+        applyTheme(this, this.hass);
         if (changed.size !== 1 || !changed.has("hass")) {
             return true;
         }

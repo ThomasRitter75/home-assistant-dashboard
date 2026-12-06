@@ -171,6 +171,14 @@ type: custom:ha-dashboard-device-list-card
 area: living_room
 ```
 
+## Night mode
+
+The cards switch to dark colours when Home Assistant is in dark mode: with the default theme set to dark or to auto (then it follows your phone or computer), or with a theme that has a dark mode (`modes: dark`). There is no switch in the cards.
+
+Older dark themes without `modes` tell Home Assistant they are light, so the cards stay light with them. The header card, which has no frame, then shows dark text on a dark page. Use a theme with `modes: dark` instead.
+
+The card host gets the attribute `hd-dark` in night mode, which card-mod can select.
+
 ## Languages
 
 The cards follow the language and number format set in your Home Assistant user profile. 30 languages are included:
