@@ -223,7 +223,7 @@ MIT. The bundle includes [Lit](https://lit.dev) (BSD-3-Clause), whose license no
 
 The release ships these fonts as separate files, taken from [Fontsource](https://fontsource.org):
 
-- [Inter](https://github.com/rsms/inter), © The Inter Project Authors
+- [Inter](https://github.com/rsms/inter), © The Inter Project Authors. Its subscript digits (the 2 in "CO₂") are missing from Fontsource's files, so they are cut from the official [Inter 4.1 release](https://github.com/rsms/inter/releases/tag/v4.1) by `scripts/subset-inter-subscript.py`, under the same license
 - [Space Grotesk](https://github.com/floriankarsten/space-grotesk), © The Space Grotesk Project Authors
 
 Both are licensed under the [SIL Open Font License 1.1](https://openfont.org). The full licence text is in `ha-dashboard-fonts-OFL.txt` next to the bundle.
