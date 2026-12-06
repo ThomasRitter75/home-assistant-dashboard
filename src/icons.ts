@@ -8,11 +8,21 @@ export const doorOpenIcon =
 export const windowOpenIcon =
     "M4 2h16v20H4zM6.5 4.5v6h4.25v-6zM13.25 4.5v6h4.25v-6zM6.5 13v6.5h4.25V13zM13.25 13v6.5h4.25V13z";
 
+// Filled device icons for the device list
+export const bulbIcon =
+    "M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2zM9 19h6v1.2a1.8 1.8 0 0 1-1.8 1.8h-2.4A1.8 1.8 0 0 1 9 20.2z";
+export const fanFilledIcon =
+    "M12 9.5c-.3-4 .6-7.5 3.6-7.5 2.7 0 2.8 4.2-1.3 7.6.4.2.7.5 1 .9 4-.3 7.5.6 7.5 3.6 0 2.7-4.2 2.8-7.6-1.3-.2.4-.5.7-.9 1 .3 4-.6 7.5-3.6 7.5-2.7 0-2.8-4.2 1.3-7.6-.4-.2-.7-.5-1-.9-4 .3-7.5-.6-7.5-3.6 0-2.7 4.2-2.8 7.6 1.3.2-.4.5-.7.9-1zM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z";
+
 // Outline button icons
 export const lightIcon =
     "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z";
 export const fanIcon =
     "M12 10c0-4 1-7 4-7s2 4-2 7M14 12c4 0 7 1 7 4s-4 2-7-2M12 14c0 4-1 7-4 7s-2-4 2-7M10 12c-4 0-7-1-7-4s4-2 7 2M10.4 12a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0";
+
+// Three dots, drawn as round caps of zero-length strokes
+export const moreIcon = "M5 12h0M12 12h0M19 12h0";
+export const closeIcon = "M6 6l12 12M18 6L6 18";
 
 // Outline preset icons, keyed by climate preset mode
 export const presetIcons: Record<string, string> = {

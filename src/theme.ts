@@ -6,6 +6,7 @@ export const tokens = css`
         --hd-bg: #f3f4f6;
         --hd-card: #ffffff;
         --hd-border: #e2e5ea;
+        --hd-border-strong: #c9cfd8;
         --hd-radius: 20px;
         --hd-surface: #f0f2f5;
         --hd-text: #16191f;
@@ -14,6 +15,10 @@ export const tokens = css`
         --hd-light-on-text: #1a1404;
         --hd-fan-on: #2f6fd6;
         --hd-fan-on-text: #ffffff;
+        --hd-light-icon-on: #3b2a07;
+        --hd-fan-icon-bg: #dbe7fb;
+        --hd-switch-off: #c9ced6;
+        --hd-backdrop: rgba(15, 20, 30, 0.4);
         --hd-focus: #2f6fd6;
         --hd-co2-warn: #b45309;
         --hd-menu-shadow: 0 12px 32px rgba(15, 20, 30, 0.16);

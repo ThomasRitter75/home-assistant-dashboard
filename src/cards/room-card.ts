@@ -9,13 +9,17 @@ import {
     findAreaEntity,
 } from "../areas";
 import "./room-card-editor";
+import "./device-list";
+import { parseColumns, type Columns } from "../editor-helpers";
 import { tokens } from "../theme";
 import { formatNumber, t, type TranslationKey } from "../localize/localize";
 import en from "../localize/languages/en.json";
 import {
+    closeIcon,
     doorOpenIcon,
     fanIcon,
     lightIcon,
+    moreIcon,
     presetIcons,
     radiatorIcon,
     windowOpenIcon,
@@ -35,6 +39,7 @@ export interface RoomCardConfig {
     lights?: string[];
     fan?: string;
     window?: string;
+    popup_columns?: Columns;
 }
 
 type SensorKey = "temperature" | "humidity" | "co2";
@@ -66,6 +71,11 @@ interface StatusBadge {
 }
 
 const co2WarnLevel = 900;
+// Popup width per column count: tile width, gap and dialog padding
+const popupTileWidth = 300;
+const popupGap = 10;
+const popupPadding = 24;
+const popupAutoWidth = 960;
 const defaultHumidityMin = 40;
 const defaultHumidityMax = 60;
 const unavailableStates = ["unavailable", "unknown"];
@@ -110,7 +120,11 @@ export class HaDashboardRoomCard extends LitElement {
     @property({ attribute: false }) hass?: HomeAssistant;
     @state() private config?: RoomCardConfig;
     @state() private menuOpen = false;
+    @state() private popupOpen = false;
+    // Where the last press inside the dialog started, see handleDialogClick
+    private dialogPressTarget?: EventTarget | null;
     @query(".preset-button") private presetButton?: HTMLButtonElement;
+    @query("dialog") private dialog?: HTMLDialogElement;
 
     // Area lookups scan the whole entity registry, so they are cached until the
     // registry or the config changes
@@ -160,6 +174,7 @@ export class HaDashboardRoomCard extends LitElement {
         document.removeEventListener("click", this.handleOutsideClick);
         // HA moves cards between views; a reattached card starts closed
         this.menuOpen = false;
+        this.popupOpen = false;
     }
 
     /** Skips re-rendering when none of the card's entities changed. */
@@ -196,6 +211,9 @@ export class HaDashboardRoomCard extends LitElement {
     }
 
     protected override updated(changed: PropertyValues): void {
+        if (changed.has("popupOpen")) {
+            this.syncDialog();
+        }
         if (!changed.has("menuOpen")) {
             return;
         }
@@ -425,6 +443,100 @@ export class HaDashboardRoomCard extends LitElement {
         });
     }
 
+    // Device popup
+
+    /** Lights and fans of the room, in the order the popup lists them. */
+    private get devices(): string[] {
+        const { lights, fan } = this.resolved;
+        return fan ? [...lights, fan] : lights;
+    }
+
+    private openPopup(): void {
+        this.menuOpen = false;
+        this.popupOpen = true;
+    }
+
+    private closePopup(): void {
+        this.popupOpen = false;
+    }
+
+    /** Opens or closes the native dialog to match the state. */
+    private syncDialog(): void {
+        const dialog = this.dialog;
+        if (!dialog) {
+            return;
+        }
+        if (this.popupOpen && !dialog.open) {
+            dialog.showModal();
+        } else if (!this.popupOpen && dialog.open) {
+            dialog.close();
+        }
+    }
+
+    /** The dialog closed itself, e.g. with Escape. */
+    private handleDialogClose(): void {
+        this.popupOpen = false;
+    }
+
+    private handleDialogPointerDown(event: PointerEvent): void {
+        this.dialogPressTarget = event.target;
+    }
+
+    /**
+     * A click on the backdrop targets the dialog element itself. So does a
+     * slider drag that ends outside the dialog, hence the press must have
+     * started on the backdrop too.
+     */
+    private handleDialogClick(event: MouseEvent): void {
+        const pressedBackdrop = this.dialogPressTarget === this.dialog;
+        this.dialogPressTarget = undefined;
+        if (pressedBackdrop && event.target === this.dialog) {
+            this.popupOpen = false;
+        }
+    }
+
+    private popupWidth(columns: Columns): string {
+        const width =
+            columns === "auto"
+                ? popupAutoWidth
+                : columns * popupTileWidth + (columns - 1) * popupGap + 2 * popupPadding;
+        return `${width}px`;
+    }
+
+    private renderPopup(name: string) {
+        const columns = parseColumns(this.config?.popup_columns);
+        return html`<dialog
+            aria-labelledby="popup-title"
+            style="--popup-width: ${this.popupWidth(columns)}"
+            @close=${this.handleDialogClose}
+            @pointerdown=${this.handleDialogPointerDown}
+            @click=${this.handleDialogClick}
+        >
+            ${
+                this.popupOpen
+                    ? html`<div class="popup">
+                          <div class="popup-head">
+                              <h2 id="popup-title">${name}</h2>
+                              <button
+                                  class="round"
+                                  aria-label=${t(this.hass, "room_card.close")}
+                                  title=${t(this.hass, "room_card.close")}
+                                  @click=${this.closePopup}
+                              >
+                                  ${this.renderIcon(closeIcon, 20)}
+                              </button>
+                          </div>
+                          <ha-dashboard-device-list
+                              .hass=${this.hass}
+                              .entities=${this.devices}
+                              .columns=${columns}
+                          ></ha-dashboard-device-list>
+                      </div>`
+                    : nothing
+            }
+        </dialog>`;
+    }
+
     private toggleMenu(event: Event): void {
         event.stopPropagation();
         this.menuOpen = !this.menuOpen;
@@ -544,6 +656,19 @@ export class HaDashboardRoomCard extends LitElement {
                           @click=${this.toggleFan}
                       >
                           ${this.renderIcon(fanIcon, 22)}
+                      </button>`
+                    : nothing
+            }
+            ${
+                this.devices.length > 0
+                    ? html`<button
+                          class="round"
+                          aria-haspopup="dialog"
+                          aria-label=${t(this.hass, "room_card.devices_button", { room: name })}
+                          title=${t(this.hass, "room_card.devices_button", { room: name })}
+                          @click=${this.openPopup}
+                      >
+                          ${this.renderIcon(moreIcon, 22, 3)}
                       </button>`
                     : nothing
             }
@@ -725,6 +850,7 @@ export class HaDashboardRoomCard extends LitElement {
                     }
                 </div>
             </ha-card>
+            ${this.devices.length > 0 ? this.renderPopup(name) : nothing}
         `;
     }
 
@@ -976,6 +1102,47 @@ export class HaDashboardRoomCard extends LitElement {
             .menu [aria-selected="true"] {
                 background: var(--hd-surface);
                 font-weight: 600;
+            }
+
+            /* Device popup */
+            dialog {
+                box-sizing: border-box;
+                width: min(var(--popup-width), calc(100vw - 32px));
+                max-width: none;
+                max-height: calc(100dvh - 32px);
+                padding: 0;
+                border: 1px solid var(--hd-border);
+                border-radius: var(--hd-radius);
+                background: var(--hd-bg);
+                color: var(--hd-text);
+                font-family: var(--hd-font);
+                box-shadow: var(--hd-menu-shadow);
+            }
+            dialog::backdrop {
+                background: var(--hd-backdrop);
+            }
+            .popup {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+                padding: 24px;
+            }
+            .popup-head {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 12px;
+            }
+            .popup-head h2 {
+                margin: 0;
+                font-size: 20px;
+                font-weight: 600;
+            }
+
+            @media (max-width: 480px) {
+                .popup {
+                    padding: 16px;
+                }
             }
 
             /* Narrow cards, e.g. on phones */

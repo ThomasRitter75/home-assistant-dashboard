@@ -73,6 +73,14 @@ export function findAreaClimate(hass: HomeAssistant, areaId: string): string | u
     return betterThermostat ?? candidates[0];
 }
 
+/** Lights and fans of an area: lights first, each group sorted by entity ID. */
+export function areaDevices(hass: HomeAssistant, areaId: string): string[] {
+    return [
+        ...areaEntities(hass, areaId, "light").sort(),
+        ...areaEntities(hass, areaId, "fan").sort(),
+    ];
+}
+
 /** Areas that have a temperature or humidity sensor, in registry order. */
 export function areasWithClimateSensors(hass: HomeAssistant): string[] {
     return Object.values(hass.areas ?? {})

@@ -1,8 +1,8 @@
 # HomeAssistant Dashboard
 
-Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating status, thermostat presets and buttons for lights and fan. Climate history, weather and a device list will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
+Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating status, thermostat presets and buttons for lights and fan, plus a device list for lights and fans. Climate history and weather will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
 
-> Early development version. Included so far: the room card.
+> Early development version. Included so far: the room card and the device list card.
 
 ## Installation via HACS
 
@@ -19,10 +19,11 @@ Or manually:
 
 Shows per room:
 
-- **Status icons** below the name: heating (orange = heating, grey = idle, crossed out = off) and an open window. Built for [Better Thermostat](https://github.com/KartoffelToby/better_thermostat), works with any climate entity.
+- **Status icons** below the name: heating (orange = heating, grey = idle, blue = cooling, crossed out = off), an open window and an open door. Built for [Better Thermostat](https://github.com/KartoffelToby/better_thermostat), works with any climate entity.
 - **Buttons** for the lights of the room (on/off only, so [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) keeps control of brightness and colour) and for a fan, if there is one.
 - **Temperature, humidity and CO₂.** CO₂ above 900 ppm turns orange, humidity outside the target range is underlined.
 - **Preset button** with the thermostat's presets plus "Off".
+- **Three dots** open a popup with the room's [device list](#device-list-card). Set the number of columns in the editor: 1, 2, 3 or automatic.
 
 Add it like any built-in card. The _Sections_ dashboard layout works well: it shows several columns on large screens and stacks the cards on phones.
 
@@ -54,6 +55,34 @@ humidity_max: 60
 | `lights`                         | List of lights for the light button                        |
 | `fan`                            | Fan entity for the fan button                              |
 | `window`                         | Window or door sensor for the window icon                  |
+| `popup_columns`                  | Columns in the device popup: 1, 2 or 3 (default automatic) |
+
+## Device list card
+
+The lights and fans of one room under a heading, with a switch per device and "All off". Meant for a lights view on the phone, one card per room. The same list opens in the room card's popup.
+
+Controls appear only while a device is on, and only those it supports:
+
+- **Dimmable lights:** brightness 1–100 %.
+- **Lights with colour temperature:** four whites (2200, 2700, 4000 and 6500 K).
+- **Colour lights:** the whites plus red, green, blue and violet.
+- **Fans:** speed in the fan's own steps.
+
+What a light supports comes from Home Assistant (`supported_color_modes`), so lights without dimming show only the switch. With [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting), changing brightness or colour here counts as a manual change, and Adaptive Lighting leaves that light alone until it is switched off or reset.
+
+Add it with _Edit dashboard → Add card → "Home: Device list"_. Pick an area, and the card lists all its lights and fans. To show only some, choose them under _Lights and fans_.
+
+| Option     | Meaning                                                |
+| ---------- | ------------------------------------------------------ |
+| `area`     | Area whose lights and fans are listed                  |
+| `name`     | Heading (default: the area's name)                     |
+| `entities` | Lights and fans to show instead of the whole area      |
+| `columns`  | Columns: 1, 2 or 3 (default automatic, as many as fit) |
+
+```yaml
+type: custom:ha-dashboard-device-list-card
+area: living_room
+```
 
 ## Languages
 
