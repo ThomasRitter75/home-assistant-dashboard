@@ -1000,9 +1000,9 @@ export class HaDashboardRoomCard extends LitElement {
                 color: var(--hd-ok);
             }
             .co2-high {
-                color: var(--hd-co2-warn);
+                color: var(--hd-warn-text);
                 /* Not only colour: the same marker as humidity out of range */
-                text-decoration: underline wavy var(--hd-co2-warn);
+                text-decoration: underline wavy var(--hd-warn);
                 text-underline-offset: 4px;
             }
             .unit {

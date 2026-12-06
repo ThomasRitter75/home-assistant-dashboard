@@ -720,7 +720,7 @@ export class HaDashboardWeatherCard extends LitElement {
                 width: 14px;
                 height: 3px;
                 border-radius: 2px;
-                background: var(--hd-meteo-temperature);
+                background: var(--hd-temp-line);
             }
             .precipitation-key {
                 width: 10px;
@@ -776,7 +776,7 @@ export class HaDashboardWeatherCard extends LitElement {
             }
             .temperature-line {
                 fill: none;
-                stroke: var(--hd-meteo-temperature);
+                stroke: var(--hd-temp-line);
                 stroke-width: 2.5;
                 stroke-linejoin: round;
                 vector-effect: non-scaling-stroke;
