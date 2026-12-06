@@ -15,7 +15,12 @@ const rooms = [
         humidity: 47,
         co2: 1040,
         heating: { state: "heat", action: "heating", preset: "comfort", windowOpen: false },
-        lights: ["ceiling", "floor_lamp"],
+        lights: [
+            { id: "ceiling", modes: ["color_temp", "hs"], on: true, brightness: 70, kelvin: 2700 },
+            { id: "floor_lamp", modes: ["color_temp"], on: true, brightness: 40, kelvin: 2200 },
+            { id: "reading_lamp", modes: ["brightness"] },
+            { id: "sofa", modes: ["onoff"] },
+        ],
         fan: true,
     },
     {
@@ -25,7 +30,17 @@ const rooms = [
         humidity: 63,
         co2: 620,
         heating: { state: "heat", action: "idle", preset: "sleep", windowOpen: true },
-        lights: ["bedside"],
+        lights: [
+            { id: "ceiling", modes: ["color_temp"] },
+            {
+                id: "bedside",
+                modes: ["color_temp", "hs"],
+                on: true,
+                brightness: 25,
+                rgb: [229, 96, 90],
+            },
+            { id: "bed", modes: ["onoff"] },
+        ],
     },
     {
         area: "bathroom",
@@ -33,9 +48,31 @@ const rooms = [
         temperature: 22.9,
         humidity: 38,
         heating: { state: "off", action: "off", preset: "none", windowOpen: false },
-        lights: ["mirror"],
+        lights: [
+            { id: "ceiling", modes: ["onoff"] },
+            { id: "mirror", modes: ["brightness"], on: true, brightness: 80 },
+        ],
     },
 ];
+
+// Attributes of a light that is on, in the shape Home Assistant reports them
+function lightOnAttributes(light) {
+    const attributes = { brightness: Math.round(((light.brightness ?? 100) / 100) * 255) };
+    if (light.rgb) {
+        return { ...attributes, color_mode: "hs", rgb_color: light.rgb, color_temp_kelvin: null };
+    }
+    if (light.modes.includes("color_temp")) {
+        return { ...attributes, color_mode: "color_temp", color_temp_kelvin: light.kelvin ?? 2700 };
+    }
+    return { ...attributes, color_mode: light.modes[0] };
+}
+
+const lightOffAttributes = {
+    brightness: null,
+    color_mode: null,
+    color_temp_kelvin: null,
+    rgb_color: null,
+};
 
 function entityState(entityId, state, attributes = {}) {
     return {
@@ -48,7 +85,7 @@ function entityState(entityId, state, attributes = {}) {
 }
 
 export function mockHass(language = "en", onChange = () => {}) {
-    const states = {};
+    let states = {};
     const entities = {};
     const devices = {};
     const areas = {};
@@ -98,10 +135,30 @@ export function mockHass(language = "en", onChange = () => {}) {
             { area_id: room.area },
         );
         for (const light of room.lights) {
-            addEntity(`light.${room.area}_${light}`, "off", {}, { area_id: room.area });
+            const name = light.id.replaceAll("_", " ");
+            const attributes = {
+                friendly_name: name.charAt(0).toUpperCase() + name.slice(1),
+                supported_color_modes: light.modes,
+                min_color_temp_kelvin: 2200,
+                max_color_temp_kelvin: 6500,
+                ...(light.on ? lightOnAttributes(light) : lightOffAttributes),
+            };
+            addEntity(`light.${room.area}_${light.id}`, light.on ? "on" : "off", attributes, {
+                area_id: room.area,
+            });
         }
         if (room.fan) {
-            addEntity(`fan.${room.area}`, "off", { percentage_step: 25 }, { area_id: room.area });
+            addEntity(
+                `fan.${room.area}`,
+                "on",
+                {
+                    friendly_name: "Fan",
+                    percentage: 50,
+                    percentage_step: 25,
+                    supported_features: 1,
+                },
+                { area_id: room.area },
+            );
         }
     }
 
@@ -132,10 +189,35 @@ export function mockHass(language = "en", onChange = () => {}) {
         themes: { darkMode: false },
         async callService(domain, service, data) {
             console.log("callService", domain, service, data);
+            // Like Home Assistant: a new states object, older hass objects stay unchanged
+            states = { ...states };
             const targets = [data.entity_id].flat();
             for (const entityId of targets) {
                 const current = states[entityId];
-                if (service === "turn_on" || service === "turn_off") {
+                if (domain === "light" && service === "turn_on") {
+                    const attributes = current.attributes;
+                    const modes = attributes.supported_color_modes ?? [];
+                    const light = {
+                        modes,
+                        brightness:
+                            data.brightness_pct ??
+                            (attributes.brightness ? (attributes.brightness / 255) * 100 : 100),
+                        kelvin: data.color_temp_kelvin ?? attributes.color_temp_kelvin,
+                        rgb: data.color_temp_kelvin
+                            ? undefined
+                            : (data.rgb_color ?? attributes.rgb_color ?? undefined),
+                    };
+                    setState(
+                        entityId,
+                        "on",
+                        modes.includes("onoff") ? {} : lightOnAttributes(light),
+                    );
+                } else if (domain === "light" && service === "turn_off") {
+                    setState(entityId, "off", lightOffAttributes);
+                } else if (domain === "fan" && service === "set_percentage") {
+                    const on = data.percentage > 0;
+                    setState(entityId, on ? "on" : "off", { percentage: data.percentage });
+                } else if (service === "turn_on" || service === "turn_off") {
                     setState(entityId, service === "turn_on" ? "on" : "off");
                 } else if (service === "toggle") {
                     setState(entityId, current.state === "on" ? "off" : "on");
@@ -146,7 +228,7 @@ export function mockHass(language = "en", onChange = () => {}) {
                     setState(entityId, current.state, { preset_mode: data.preset_mode });
                 }
             }
-            onChange({ ...hass, states: { ...states } });
+            onChange({ ...hass, states });
         },
     };
     return hass;

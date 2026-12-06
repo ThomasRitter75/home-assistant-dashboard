@@ -38,6 +38,18 @@
                 border: 1px solid #e2e5ea;
                 min-height: 36px;
             }
+            h2 {
+                margin: 0;
+                padding: 8px 24px 0;
+                font-size: 16px;
+            }
+            #lights {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                padding: 16px 24px 32px;
+                max-width: 420px;
+            }
             #grid {
                 display: grid;
                 gap: 16px;
@@ -52,8 +64,8 @@
             <div>
                 <h1 id="title">HomeAssistant Dashboard – preview</h1>
                 <p>
-                    Test data, no Home Assistant. One room card per test area, as you would add them
-                    in Home Assistant.
+                    Test data, no Home Assistant. One card per test area, as you would add them in
+                    Home Assistant.
                 </p>
             </div>
             <label
@@ -61,7 +73,10 @@
                 <select id="lang"></select>
             </label>
         </header>
+        <h2>Room cards</h2>
         <div id="grid"></div>
+        <h2>Device list cards (lights view on the phone)</h2>
+        <div id="lights"></div>
         <script type="module">
             import "../dist/ha-dashboard.js";
             import { mockHass } from "./mock-hass.js";
@@ -109,7 +124,9 @@
                 document.documentElement.lang = language;
                 document.documentElement.dir = rightToLeft.includes(language) ? "rtl" : "ltr";
                 const grid = document.getElementById("grid");
+                const lights = document.getElementById("lights");
                 grid.replaceChildren();
+                lights.replaceChildren();
                 const cards = [];
 
                 // Service calls in the test data hand back a new hass object
@@ -126,6 +143,13 @@
                     card.hass = hass;
                     cards.push(card);
                     grid.append(card);
+                }
+                for (const area of ["living_room", "bedroom", "bathroom"]) {
+                    const card = document.createElement("ha-dashboard-device-list-card");
+                    card.setConfig({ type: "custom:ha-dashboard-device-list-card", area });
+                    card.hass = hass;
+                    cards.push(card);
+                    lights.append(card);
                 }
             }
 

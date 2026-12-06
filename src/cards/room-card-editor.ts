@@ -3,6 +3,13 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { areaEntities, findAreaClimate, findAreaEntity, findAreaSensor } from "../areas";
 import { t, type TranslationKey } from "../localize/localize";
+import {
+    cleanConfig,
+    columnsField,
+    fireConfigChanged,
+    loadHaForm,
+    type SchemaItem,
+} from "../editor-helpers";
 import type { RoomCardConfig } from "./room-card";
 
 type SensorKey = "temperature" | "humidity" | "co2";
@@ -12,11 +19,6 @@ const sensorDeviceClasses: Record<SensorKey, string> = {
     humidity: "humidity",
     co2: "carbon_dioxide",
 };
-
-interface SchemaItem {
-    name: string;
-    selector: Record<string, unknown>;
-}
 
 function isSensorKey(name: string): name is SensorKey {
     return Object.hasOwn(sensorDeviceClasses, name);
@@ -40,7 +42,6 @@ function percentField(name: string): SchemaItem {
     };
 }
 
-// Entity fields that fall back to the first entity of a domain in the area
 // Single entities found in the area when the field is empty
 const areaEntityFinders: Record<string, (hass: HomeAssistant, area: string) => string | undefined> =
     {
@@ -48,7 +49,7 @@ const areaEntityFinders: Record<string, (hass: HomeAssistant, area: string) => s
         fan: (hass, area) => findAreaEntity(hass, area, "fan"),
     };
 
-const schema: SchemaItem[] = [
+const baseSchema: SchemaItem[] = [
     { name: "area", selector: { area: {} } },
     { name: "name", selector: { text: {} } },
     sensorField("temperature"),
@@ -79,6 +80,7 @@ const schema: SchemaItem[] = [
 export class HaDashboardRoomCardEditor extends LitElement {
     @property({ attribute: false }) hass?: HomeAssistant;
     @state() private config?: RoomCardConfig;
+    private schema?: SchemaItem[];
 
     setConfig(config: RoomCardConfig): void {
         this.config = config;
@@ -135,11 +137,20 @@ export class HaDashboardRoomCardEditor extends LitElement {
         if (!this.hass || !this.config) {
             return nothing;
         }
+        // Built once per editor so <ha-form> does not re-render on every update
+        this.schema ??= [...baseSchema, columnsField(this.hass, "popup_columns")];
+        const data = {
+            ...this.config,
+            popup_columns:
+                this.config.popup_columns === undefined
+                    ? undefined
+                    : String(this.config.popup_columns),
+        };
         return html`
             <ha-form
                 .hass=${this.hass}
-                .data=${this.config}
-                .schema=${schema}
+                .data=${data}
+                .schema=${this.schema}
                 .computeLabel=${(item: SchemaItem) => this.computeLabel(item)}
                 .computeHelper=${(item: SchemaItem) => this.computeHelper(item)}
                 @value-changed=${this.handleValueChanged}
@@ -149,40 +160,15 @@ export class HaDashboardRoomCardEditor extends LitElement {
 
     private handleValueChanged(event: CustomEvent<{ value: Record<string, unknown> }>): void {
         event.stopPropagation();
-        this.config = cleanConfig({ ...this.config, ...event.detail.value } as RoomCardConfig);
-        this.dispatchEvent(
-            new CustomEvent("config-changed", {
-                detail: { config: this.config },
-                bubbles: true,
-                composed: true,
-            }),
-        );
+        const value = { ...this.config, ...event.detail.value } as Record<string, unknown>;
+        // Stored as a number; "auto" is the default and needs no entry
+        value.popup_columns =
+            value.popup_columns === "auto" || value.popup_columns === undefined
+                ? undefined
+                : Number(value.popup_columns);
+        this.config = cleanConfig(value as unknown as RoomCardConfig);
+        fireConfigChanged(this, this.config);
     }
-}
-
-/** Drops empty values so that cleared fields fall back to automatic detection. */
-export function cleanConfig(config: RoomCardConfig): RoomCardConfig {
-    const entries = Object.entries(config).filter(
-        ([, value]) =>
-            value !== undefined &&
-            value !== null &&
-            value !== "" &&
-            !(Array.isArray(value) && value.length === 0),
-    );
-    return Object.fromEntries(entries) as RoomCardConfig;
-}
-
-/**
- * <ha-form> is loaded lazily by Home Assistant. Asking a built-in card for its
- * editor makes HA load it, a common pattern for custom card editors.
- */
-async function loadHaForm(): Promise<void> {
-    if (customElements.get("ha-form")) {
-        return;
-    }
-    const helpers = await (window as any).loadCardHelpers?.();
-    const card = helpers?.createCardElement?.({ type: "entities", entities: [] });
-    await card?.constructor?.getConfigElement?.();
 }
 
 declare global {
