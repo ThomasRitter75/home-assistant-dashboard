@@ -198,9 +198,23 @@
                     cards.push(card);
                     header.append(card);
                 }
+                // The living room has a primary light and extra popup entities
+                const roomExtras = {
+                    living_room: {
+                        primary_light: "light.living_room_ceiling",
+                        popup_entities: [
+                            "switch.living_room_coffee_machine",
+                            "input_boolean.living_room_movie_mode",
+                        ],
+                    },
+                };
                 for (const area of ["living_room", "bedroom", "bathroom"]) {
                     const card = document.createElement("ha-dashboard-room-card");
-                    card.setConfig({ type: "custom:ha-dashboard-room-card", area });
+                    card.setConfig({
+                        type: "custom:ha-dashboard-room-card",
+                        area,
+                        ...roomExtras[area],
+                    });
                     card.hass = hass;
                     cards.push(card);
                     grid.append(card);

@@ -14,6 +14,14 @@ export const bulbIcon =
 export const fanFilledIcon =
     "M12 9.5c-.3-4 .6-7.5 3.6-7.5 2.7 0 2.8 4.2-1.3 7.6.4.2.7.5 1 .9 4-.3 7.5.6 7.5 3.6 0 2.7-4.2 2.8-7.6-1.3-.2.4-.5.7-.9 1 .3 4-.6 7.5-3.6 7.5-2.7 0-2.8-4.2 1.3-7.6-.4-.2-.7-.5-1-.9-4 .3-7.5-.6-7.5-3.6 0-2.7 4.2-2.8 7.6 1.3.2-.4.5-.7.9-1zM12 10.6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z";
 
+// Plug for outlet switches; the prongs reach under the body, so no seam shows
+export const plugIcon =
+    "M8.25 2h2.5v6.5h-2.5zM13.25 2h2.5v6.5h-2.5zM6 7.5h12V11a6 6 0 0 1-4.75 5.87V22h-2.5v-5.13A6 6 0 0 1 6 11z";
+// Toggle for other switches and toggle helpers; the knob is cut out (drawn
+// the other way round, so the default fill rule leaves a hole)
+export const toggleIcon =
+    "M9 7h6a5 5 0 0 1 0 10H9A5 5 0 0 1 9 7zM15 9.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z";
+
 // Outline button icons
 export const lightIcon =
     "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z";

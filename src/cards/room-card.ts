@@ -39,9 +39,15 @@ export interface RoomCardConfig {
     humidity_max?: number;
     climate?: string;
     lights?: string[];
+    /** Light the bulb button switches; without it, the button switches all lights */
+    primary_light?: string;
     fan?: string;
     window?: string;
+    /** More entities for the device popup, e.g. switches */
+    popup_entities?: string[];
     popup_columns?: Columns;
+    /** Editor only: offer only entities of the area in the pickers; default on */
+    area_filter?: boolean;
 }
 
 type SensorKey = "temperature" | "humidity" | "co2";
@@ -55,6 +61,8 @@ interface Reading {
 interface ResolvedEntities {
     climate?: string;
     lights: string[];
+    primaryLight?: string;
+    popupEntities: string[];
     fan?: string;
     window?: string;
     // Sensor candidates: the configured sensor, or all matching ones in the area.
@@ -207,6 +215,8 @@ export class HaDashboardRoomCard extends LitElement {
         const watched = [
             resolved.climate,
             ...resolved.lights,
+            resolved.primaryLight,
+            ...resolved.popupEntities,
             resolved.fan,
             resolved.window,
             ...resolved.temperature,
@@ -239,7 +249,7 @@ export class HaDashboardRoomCard extends LitElement {
     private get resolved(): ResolvedEntities {
         const { config, hass } = this;
         if (!config || !hass) {
-            return { lights: [], temperature: [], humidity: [], co2: [] };
+            return { lights: [], popupEntities: [], temperature: [], humidity: [], co2: [] };
         }
         const cache = this.resolvedCache;
         if (
@@ -265,6 +275,8 @@ export class HaDashboardRoomCard extends LitElement {
                 : area
                   ? areaEntities(hass, area, "light")
                   : [],
+            primaryLight: config.primary_light,
+            popupEntities: config.popup_entities ?? [],
             fan: config.fan ?? (area ? findAreaEntity(hass, area, "fan") : undefined),
             window: config.window,
             temperature: sensor("temperature"),
@@ -391,14 +403,36 @@ export class HaDashboardRoomCard extends LitElement {
         }
     }
 
+    /** Lights the bulb button switches: the primary light, or all of them. */
+    private get buttonLights(): string[] {
+        const { primaryLight, lights } = this.resolved;
+        return primaryLight ? [primaryLight] : lights;
+    }
+
+    /**
+     * A button target counts as usable unless it is missing or unavailable.
+     * "unknown" stays usable, as in Home Assistant's own toggles, since devices
+     * without state feedback report it.
+     */
+    private isUsable(entityId: string | undefined): boolean {
+        const state = this.entity(entityId)?.state;
+        return state !== undefined && state !== "unavailable";
+    }
+
     private async toggleLights(): Promise<void> {
-        const lights = this.resolved.lights;
+        const lights = this.buttonLights;
+        if (!lights.some((entityId) => this.isUsable(entityId))) {
+            return;
+        }
         const anyOn = lights.some((entityId) => this.entity(entityId)?.state === "on");
         // Plain on/off without brightness, so Adaptive Lighting keeps control
         await this.callService("light", anyOn ? "turn_off" : "turn_on", { entity_id: lights });
     }
 
     private async toggleFan(): Promise<void> {
+        if (!this.isUsable(this.resolved.fan)) {
+            return;
+        }
         await this.callService("fan", "toggle", { entity_id: this.resolved.fan });
     }
 
@@ -438,10 +472,16 @@ export class HaDashboardRoomCard extends LitElement {
 
     // Device popup
 
-    /** Lights and fans of the room, in the order the popup lists them. */
+    /**
+     * Devices in the popup, in this order: the primary light, the other
+     * lights, the fan, then the extra entities. Each appears once.
+     */
     private get devices(): string[] {
-        const { lights, fan } = this.resolved;
-        return fan ? [...lights, fan] : lights;
+        const { primaryLight, lights, fan, popupEntities } = this.resolved;
+        const devices = [primaryLight, ...lights, fan, ...popupEntities].filter(
+            (entityId): entityId is string => Boolean(entityId),
+        );
+        return [...new Set(devices)];
     }
 
     private openPopup(): void {
@@ -621,18 +661,31 @@ export class HaDashboardRoomCard extends LitElement {
     }
 
     private renderButtons(name: string) {
-        const lights = this.resolved.lights;
+        const lights = this.buttonLights;
         const lightsOn = lights.some((entityId) => this.entity(entityId)?.state === "on");
+        // One rule for both buttons: blocked when no target is usable. They
+        // stay focusable (aria-disabled), so screen readers still find them
+        // and hear why they do nothing
+        const lightsUnavailable = !lights.some((entityId) => this.isUsable(entityId));
         const fan = this.entity(this.resolved.fan);
         const fanOn = fan?.state === "on";
+        const fanUnavailable = !this.isUsable(this.resolved.fan);
+        const label = (
+            key: "room_card.light_button" | "room_card.fan_button",
+            unavailable: boolean,
+        ) => {
+            const text = t(this.hass, key, { room: name });
+            return unavailable ? `${text} – ${t(this.hass, "device_list.unavailable")}` : text;
+        };
         return html`<div class="buttons">
             ${
                 lights.length > 0
                     ? html`<button
                           class="round ${lightsOn ? "light-on" : ""}"
                           aria-pressed=${String(lightsOn)}
-                          aria-label=${t(this.hass, "room_card.light_button", { room: name })}
-                          title=${t(this.hass, "room_card.light_button", { room: name })}
+                          aria-disabled=${String(lightsUnavailable)}
+                          aria-label=${label("room_card.light_button", lightsUnavailable)}
+                          title=${label("room_card.light_button", lightsUnavailable)}
                           @click=${this.toggleLights}
                       >
                           ${this.renderIcon(lightIcon, 22)}
@@ -644,8 +697,9 @@ export class HaDashboardRoomCard extends LitElement {
                     ? html`<button
                           class="round ${fanOn ? "fan-on" : ""}"
                           aria-pressed=${String(fanOn)}
-                          aria-label=${t(this.hass, "room_card.fan_button", { room: name })}
-                          title=${t(this.hass, "room_card.fan_button", { room: name })}
+                          aria-disabled=${String(fanUnavailable)}
+                          aria-label=${label("room_card.fan_button", fanUnavailable)}
+                          title=${label("room_card.fan_button", fanUnavailable)}
                           @click=${this.toggleFan}
                       >
                           ${this.renderIcon(fanIcon, 22)}
@@ -947,6 +1001,10 @@ export class HaDashboardRoomCard extends LitElement {
                 background: var(--hd-surface);
                 color: var(--hd-muted);
             }
+            .round[aria-disabled="true"] {
+                cursor: default;
+                opacity: 0.5;
+            }
             /* The popup has the page colour, so its close button needs the card colour */
             .popup-head .round {
                 background: var(--hd-card);
@@ -1155,13 +1213,13 @@ export class HaDashboardRoomCard extends LitElement {
                 --hd-press: var(--hd-press-on-accent);
             }
             @media (hover: hover) {
-                .round:hover,
+                .round:not([aria-disabled="true"]):hover,
                 .preset-button:hover,
                 .menu [role="option"]:hover {
                     background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
                 }
             }
-            .round:active,
+            .round:not([aria-disabled="true"]):active,
             .preset-button:active,
             .menu [role="option"]:active {
                 background-image: linear-gradient(var(--hd-press), var(--hd-press));
@@ -1171,7 +1229,7 @@ export class HaDashboardRoomCard extends LitElement {
                 .preset-button {
                     transition: transform 80ms ease-out;
                 }
-                .round:active,
+                .round:not([aria-disabled="true"]):active,
                 .preset-button:active {
                     transform: scale(0.97);
                 }

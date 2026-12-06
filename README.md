@@ -87,27 +87,32 @@ Every option can be set in the visual editor. The YAML in this README is only fo
 One card per room. It shows:
 
 - **Status icons** below the name: heating (orange = heating, grey = idle, blue = cooling, crossed out = off), an open window and an open door. Built for Better Thermostat, works with any climate entity. The door icon needs Better Thermostat 2.x.
-- **Buttons** for the room's lights and for a fan, if there is one. The light button only switches on and off, so [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) keeps control of brightness and colour.
+- **Buttons** for the room's lights and for a fan, if there is one. The light button switches all lights of the room, or only a main light if you choose one. It only switches on and off, so [Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting) keeps control of brightness and colour.
 - **Temperature, humidity and CO₂.** CO₂ above 900 ppm turns orange; this limit is fixed in the room card (the header card's `co2_threshold` does not change it). Humidity outside the target range is underlined.
 - **Preset button**, if the thermostat has presets, with "Off" when it can be switched off.
-- **Three dots** that open a popup with the room's [device list](#device-list-card).
+- **Three dots** that open a popup with the room's [device list](#device-list-card), plus any switches you add. "All off" and the "x of y on" count in the popup cover lights and fans only, so a smart plug for a fridge or router is never switched off by accident.
 
 Add it with **Home: Room card**. Pick an area and leave the other fields empty: the card then finds the sensors, thermostat, lights and fan of that area. Below each empty field the editor shows what the card picked. If a room has several sensors of one kind, choose the one you want.
 
-| Option          | Type               | Default                                                       | Description                                        |
-| --------------- | ------------------ | ------------------------------------------------------------- | -------------------------------------------------- |
-| `area`          | area ID            | none; pre-filled with the first area that has climate sensors | Area whose sensors and devices the card uses       |
-| `name`          | string             | area name, or "Room"                                          | Name shown on the card                             |
-| `temperature`   | entity ID          | first available temperature sensor in the area                | Temperature sensor                                 |
-| `humidity`      | entity ID          | first available humidity sensor in the area                   | Humidity sensor                                    |
-| `co2`           | entity ID          | first available CO₂ sensor in the area                        | CO₂ sensor                                         |
-| `humidity_min`  | number             | `40`                                                          | Lower end of the humidity target range, in %       |
-| `humidity_max`  | number             | `60`                                                          | Upper end of the humidity target range, in %       |
-| `climate`       | entity ID          | thermostat in the area, Better Thermostat preferred           | Thermostat for heating status and presets          |
-| `lights`        | list of entity IDs | all lights in the area                                        | Lights for the light button                        |
-| `fan`           | entity ID          | first fan in the area                                         | Fan for the fan button                             |
-| `window`        | entity ID          | window contact reported by Better Thermostat                  | Window, door or opening sensor for the window icon |
-| `popup_columns` | `1`, `2` or `3`    | automatic (as many as fit)                                    | Columns in the device popup                        |
+Once an area is chosen, the editor's pickers offer only entities of that area. To pick something from another room, switch off **Only offer entities of this area**. This only changes the editor; the card shows whatever you picked.
+
+| Option           | Type               | Default                                                       | Description                                                                |
+| ---------------- | ------------------ | ------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `area`           | area ID            | none; pre-filled with the first area that has climate sensors | Area whose sensors and devices the card uses                               |
+| `area_filter`    | boolean            | `true`                                                        | Editor only: pickers offer only the area's entities                        |
+| `name`           | string             | area name, or "Room"                                          | Name shown on the card                                                     |
+| `temperature`    | entity ID          | first available temperature sensor in the area                | Temperature sensor                                                         |
+| `humidity`       | entity ID          | first available humidity sensor in the area                   | Humidity sensor                                                            |
+| `co2`            | entity ID          | first available CO₂ sensor in the area                        | CO₂ sensor                                                                 |
+| `humidity_min`   | number             | `40`                                                          | Lower end of the humidity target range, in %                               |
+| `humidity_max`   | number             | `60`                                                          | Upper end of the humidity target range, in %                               |
+| `climate`        | entity ID          | thermostat in the area, Better Thermostat preferred           | Thermostat for heating status and presets                                  |
+| `lights`         | list of entity IDs | all lights in the area                                        | Lights for the light button and the popup                                  |
+| `primary_light`  | entity ID          | none (the button switches all lights)                         | Main light: the light button switches only this one                        |
+| `fan`            | entity ID          | first fan in the area                                         | Fan for the fan button                                                     |
+| `window`         | entity ID          | window contact reported by Better Thermostat                  | Window, door or opening sensor for the window icon                         |
+| `popup_entities` | list of entity IDs | none                                                          | Switches and toggles (`switch`, `input_boolean`) added to the device popup |
+| `popup_columns`  | `1`, `2` or `3`    | automatic (as many as fit)                                    | Columns in the device popup                                                |
 
 The card needs at least an `area`, a `temperature` or a `humidity` sensor. Hidden entities and configuration or diagnostic entities are not picked automatically.
 
@@ -124,6 +129,16 @@ area: bedroom
 humidity: sensor.bedroom_humidity
 humidity_min: 45
 humidity_max: 55
+```
+
+With a main light for the button and a coffee machine plug in the popup:
+
+```yaml
+type: custom:ha-dashboard-room-card
+area: living_room
+primary_light: light.living_room_ceiling
+popup_entities:
+    - switch.living_room_coffee_machine
 ```
 
 ## Device list card

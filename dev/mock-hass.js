@@ -329,6 +329,21 @@ export function mockHass(language = "en", onChange = () => {}, { dark = false } 
         {},
     );
 
+    // Switches for the room card's extra popup entities: a plug that is on
+    // and a toggle helper that is off
+    addEntity(
+        "switch.living_room_coffee_machine",
+        "on",
+        { friendly_name: "Coffee machine", device_class: "outlet" },
+        { area_id: "living_room" },
+    );
+    addEntity(
+        "input_boolean.living_room_movie_mode",
+        "off",
+        { friendly_name: "Movie mode" },
+        { area_id: "living_room" },
+    );
+
     // Area without sensors: the card picker must not suggest it
     areas.hallway = { area_id: "hallway", name: "Hallway" };
 

@@ -24,11 +24,48 @@ function isSensorKey(name: string): name is SensorKey {
     return Object.hasOwn(sensorDeviceClasses, name);
 }
 
-function sensorField(name: SensorKey): SchemaItem {
+/** What an entity field may hold: a domain, optionally only some device classes. */
+interface EntityKind {
+    domain: string | string[];
+    deviceClass?: string[];
+    multiple?: boolean;
+}
+
+const windowClasses = ["window", "door", "opening"];
+// Switches and toggles for the popup; automations (on = enabled) and
+// stateless scripts, buttons or scenes would be traps in a room popup
+const popupDomains = ["switch", "input_boolean"];
+
+const entityFields: Record<string, EntityKind> = {
+    temperature: { domain: "sensor", deviceClass: ["temperature"] },
+    humidity: { domain: "sensor", deviceClass: ["humidity"] },
+    co2: { domain: "sensor", deviceClass: ["carbon_dioxide"] },
+    climate: { domain: "climate" },
+    lights: { domain: "light", multiple: true },
+    primary_light: { domain: "light" },
+    fan: { domain: "fan" },
+    window: { domain: "binary_sensor", deviceClass: windowClasses },
+    popup_entities: { domain: popupDomains, multiple: true },
+};
+
+/**
+ * Entity field. With `include`, only those entities are offered: Home
+ * Assistant 2024.8 then ignores `filter`, so the list is filtered already.
+ */
+function entityField(name: string, include?: string[]): SchemaItem {
+    const kind = entityFields[name];
+    const filter = {
+        domain: kind.domain,
+        ...(kind.deviceClass ? { device_class: kind.deviceClass } : {}),
+    };
     return {
         name,
         selector: {
-            entity: { filter: { domain: "sensor", device_class: sensorDeviceClasses[name] } },
+            entity: {
+                filter,
+                ...(kind.multiple ? { multiple: true } : {}),
+                ...(include ? { include_entities: include } : {}),
+            },
         },
     };
 }
@@ -49,26 +86,40 @@ const areaEntityFinders: Record<string, (hass: HomeAssistant, area: string) => s
         fan: (hass, area) => findAreaEntity(hass, area, "fan"),
     };
 
-const baseSchema: SchemaItem[] = [
-    { name: "area", selector: { area: {} } },
-    { name: "name", selector: { text: {} } },
-    sensorField("temperature"),
-    sensorField("humidity"),
-    sensorField("co2"),
-    percentField("humidity_min"),
-    percentField("humidity_max"),
-    { name: "climate", selector: { entity: { filter: { domain: "climate" } } } },
-    { name: "lights", selector: { entity: { multiple: true, filter: { domain: "light" } } } },
-    { name: "fan", selector: { entity: { filter: { domain: "fan" } } } },
-    {
-        name: "window",
-        selector: {
-            entity: {
-                filter: { domain: "binary_sensor", device_class: ["window", "door", "opening"] },
-            },
-        },
-    },
-];
+/** Configured entity IDs of a field, as a list. */
+function configuredEntities(config: RoomCardConfig, name: string): string[] {
+    const value = config[name as keyof RoomCardConfig];
+    if (Array.isArray(value)) {
+        return value.filter((item): item is string => typeof item === "string");
+    }
+    return typeof value === "string" && value ? [value] : [];
+}
+
+/**
+ * Entities of the area a field may hold, plus whatever the field holds
+ * already, so a value from before an area change does not vanish.
+ */
+function areaChoices(
+    hass: HomeAssistant,
+    config: RoomCardConfig,
+    area: string,
+    name: string,
+): string[] {
+    const kind = entityFields[name];
+    const domains = Array.isArray(kind.domain) ? kind.domain : [kind.domain];
+    const inArea = domains
+        .flatMap((domain) => areaEntities(hass, area, domain))
+        .filter((entityId) => {
+            const entityState = hass.states[entityId];
+            return (
+                entityState !== undefined &&
+                (!kind.deviceClass ||
+                    kind.deviceClass.includes(entityState.attributes.device_class))
+            );
+        })
+        .sort();
+    return [...new Set([...configuredEntities(config, name), ...inArea])];
+}
 
 /**
  * Visual editor for the room card, built on Home Assistant's own <ha-form>.
@@ -80,7 +131,14 @@ const baseSchema: SchemaItem[] = [
 export class HaDashboardRoomCardEditor extends LitElement {
     @property({ attribute: false }) hass?: HomeAssistant;
     @state() private config?: RoomCardConfig;
-    private schema?: SchemaItem[];
+    // The schema depends on the area filter, so it is rebuilt only when its
+    // inputs change; a new schema on every update would re-render <ha-form>
+    private schemaCache?: {
+        key: string;
+        schema: SchemaItem[];
+        entities: HomeAssistant["entities"];
+        devices: HomeAssistant["devices"];
+    };
 
     setConfig(config: RoomCardConfig): void {
         this.config = config;
@@ -104,9 +162,18 @@ export class HaDashboardRoomCardEditor extends LitElement {
     private computeHelper(item: SchemaItem): string | undefined {
         const { config, hass } = this;
         const name = item.name;
+        if (name === "area_filter") {
+            return config?.area ? undefined : t(hass, "editor.area_filter_no_area");
+        }
         const value = config?.[name as keyof RoomCardConfig];
         if (!config || !hass || (Array.isArray(value) ? value.length > 0 : value)) {
             return undefined;
+        }
+        if (name === "popup_entities") {
+            return t(hass, "editor.popup_entities_hint");
+        }
+        if (name === "primary_light") {
+            return t(hass, "editor.auto_primary_light");
         }
         if (name === "window") {
             return t(hass, "editor.auto_window");
@@ -133,14 +200,63 @@ export class HaDashboardRoomCardEditor extends LitElement {
         return t(hass, "editor.auto", { entity: label });
     }
 
+    /** The form's fields; entity pickers offer only the area's entities if wanted. */
+    private get schema(): SchemaItem[] {
+        const hass = this.hass!;
+        const config = this.config!;
+        const area = config.area;
+        const filtered = Boolean(area) && config.area_filter !== false;
+        // An area without a matching entity falls back to the plain filter:
+        // Home Assistant 2024.8 shows an empty include list without a hint
+        const choices = (name: string) => {
+            const list = filtered ? areaChoices(hass, config, area!, name) : [];
+            return list.length > 0 ? list : undefined;
+        };
+        const key = JSON.stringify([
+            filtered ? area : "",
+            filtered
+                ? Object.keys(entityFields).map((name) => configuredEntities(config, name))
+                : [],
+            filtered ? Object.keys(hass.states).length : 0,
+            hass.language,
+        ]);
+        const cache = this.schemaCache;
+        if (
+            cache &&
+            cache.key === key &&
+            (!filtered || (cache.entities === hass.entities && cache.devices === hass.devices))
+        ) {
+            return cache.schema;
+        }
+        const schema: SchemaItem[] = [
+            { name: "area", selector: { area: {} } },
+            { name: "area_filter", selector: { boolean: {} } },
+            { name: "name", selector: { text: {} } },
+            entityField("temperature", choices("temperature")),
+            entityField("humidity", choices("humidity")),
+            entityField("co2", choices("co2")),
+            percentField("humidity_min"),
+            percentField("humidity_max"),
+            entityField("climate", choices("climate")),
+            entityField("lights", choices("lights")),
+            entityField("primary_light", choices("primary_light")),
+            entityField("fan", choices("fan")),
+            entityField("window", choices("window")),
+            entityField("popup_entities", choices("popup_entities")),
+            columnsField(hass, "popup_columns"),
+        ];
+        this.schemaCache = { key, schema, entities: hass.entities, devices: hass.devices };
+        return schema;
+    }
+
     protected override render() {
         if (!this.hass || !this.config) {
             return nothing;
         }
-        // Built once per editor so <ha-form> does not re-render on every update
-        this.schema ??= [...baseSchema, columnsField(this.hass, "popup_columns")];
         const data = {
             ...this.config,
+            // Shown as on unless switched off; stored only when off
+            area_filter: this.config.area_filter !== false,
             popup_columns:
                 this.config.popup_columns === undefined
                     ? undefined
@@ -161,6 +277,8 @@ export class HaDashboardRoomCardEditor extends LitElement {
     private handleValueChanged(event: CustomEvent<{ value: Record<string, unknown> }>): void {
         event.stopPropagation();
         const value = { ...this.config, ...event.detail.value } as Record<string, unknown>;
+        // On is the default and needs no entry
+        value.area_filter = value.area_filter === false ? false : undefined;
         // Stored as a number; "auto" is the default and needs no entry
         value.popup_columns =
             value.popup_columns === "auto" || value.popup_columns === undefined
