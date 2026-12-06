@@ -43,6 +43,10 @@
                 padding: 8px 24px 0;
                 font-size: 16px;
             }
+            #climate {
+                padding: 16px 24px 32px;
+                max-width: 640px;
+            }
             #lights {
                 display: flex;
                 flex-direction: column;
@@ -75,6 +79,8 @@
         </header>
         <h2>Room cards</h2>
         <div id="grid"></div>
+        <h2>Climate card</h2>
+        <div id="climate"></div>
         <h2>Device list cards (lights view on the phone)</h2>
         <div id="lights"></div>
         <script type="module">
@@ -127,6 +133,8 @@
                 const lights = document.getElementById("lights");
                 grid.replaceChildren();
                 lights.replaceChildren();
+                const climate = document.getElementById("climate");
+                climate.replaceChildren();
                 const cards = [];
 
                 // Service calls in the test data hand back a new hass object
@@ -144,6 +152,13 @@
                     cards.push(card);
                     grid.append(card);
                 }
+                const climateCard = document.createElement("ha-dashboard-climate-card");
+                climateCard.setConfig(
+                    customElements.get("ha-dashboard-climate-card").getStubConfig(hass),
+                );
+                climateCard.hass = hass;
+                cards.push(climateCard);
+                climate.append(climateCard);
                 for (const area of ["living_room", "bedroom", "bathroom"]) {
                     const card = document.createElement("ha-dashboard-device-list-card");
                     card.setConfig({ type: "custom:ha-dashboard-device-list-card", area });

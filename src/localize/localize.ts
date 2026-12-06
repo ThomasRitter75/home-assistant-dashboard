@@ -101,3 +101,18 @@ export function formatNumber(
         return new Intl.NumberFormat(undefined, formatOptions).format(value);
     }
 }
+
+/** Formats a time of day following the user's HA time format setting. */
+export function formatTime(hass: HomeAssistant | undefined, date: Date): string {
+    const setting = hass?.locale?.time_format;
+    const options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit" };
+    if (setting === "12" || setting === "24") {
+        options.hour12 = setting === "12";
+    }
+    const locale = setting === "system" ? undefined : hassLanguage(hass);
+    try {
+        return new Intl.DateTimeFormat(locale, options).format(date);
+    } catch {
+        return new Intl.DateTimeFormat(undefined, options).format(date);
+    }
+}

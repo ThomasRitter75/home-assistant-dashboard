@@ -1,8 +1,8 @@
 # HomeAssistant Dashboard
 
-Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating status, thermostat presets and buttons for lights and fan, plus a device list for lights and fans. Climate history and weather will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
+Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating status, thermostat presets and buttons for lights and fan, a climate card with the last 24 hours of humidity and temperature, and a device list for lights and fans. Weather will follow. Add them to any dashboard with the visual editor, no YAML needed. They work on phones as well as large screens.
 
-> Early development version. Included so far: the room card and the device list card.
+> Early development version. Included so far: the room card, the climate card and the device list card.
 
 ## About this project
 
@@ -62,6 +62,34 @@ humidity_max: 60
 | `fan`                            | Fan entity for the fan button                              |
 | `window`                         | Window or door sensor for the window icon                  |
 | `popup_columns`                  | Columns in the device popup: 1, 2 or 3 (default automatic) |
+
+## Climate card
+
+Humidity and temperature of several places over the last 24 hours, for example the rooms and outside. Pick a place with the buttons at the top.
+
+- **Current values:** humidity large, temperature smaller, and whether the humidity is too dry, too humid or in the target range.
+- **Chart of the last 24 hours:** humidity as a blue area (right axis, 0–100 %), temperature as a dashed line (left axis, scaled to the values), the humidity target range as a green band. Gaps where a sensor was unavailable stay empty.
+- **Key figures:** share of time the humidity was in the target range, humidity minimum–maximum, temperature minimum–maximum.
+
+The history comes from Home Assistant's recorder, so the sensors must be recorded (they are by default).
+
+Add it with _Edit dashboard → Add card → "Home: Room climate"_. It starts with one place per area that has climate sensors, plus your weather entity as "Outside". In the editor you can add, remove and reorder places. Per place:
+
+- **Name:** shown on the button, default the sensor's name.
+- **Temperature, humidity:** a sensor, or a weather entity, whose temperature and humidity are then used.
+- **Humidity target:** minimum and maximum in %, default 40–60. Switch it off for places where it makes no sense, such as outside; the band, the status and the time in range are then hidden.
+
+```yaml
+type: custom:ha-dashboard-climate-card
+places:
+    - name: Living room
+      temperature: sensor.living_room_temperature
+      humidity: sensor.living_room_humidity
+    - name: Outside
+      temperature: weather.home
+      humidity: weather.home
+      target: false # no target range outside
+```
 
 ## Device list card
 

@@ -74,6 +74,35 @@ const lightOffAttributes = {
     rgb_color: null,
 };
 
+// Synthetic 24 hour history: a daily wave around the current value, a value
+// every 10 minutes. The bathroom gets a shower peak, the bedroom humidity a gap
+const historyStep = 10 * 60 * 1000;
+
+function syntheticValue(entityId, base, time) {
+    const hours = new Date(time).getHours() + new Date(time).getMinutes() / 60;
+    const wave = Math.sin(((hours - 9) / 24) * 2 * Math.PI);
+    if (entityId.includes("humidity")) {
+        const shower = entityId.includes("bathroom") && hours >= 7 && hours < 8.5 ? 30 : 0;
+        return Math.round(base + wave * 6 + shower);
+    }
+    return Math.round((base + wave * 1.8) * 10) / 10;
+}
+
+function syntheticHistory(entityId, current, start, end, attribute) {
+    const rows = [];
+    for (let time = start; time <= end; time += historyStep) {
+        const offset = (end - time) / 3600000;
+        const unavailable = entityId === "sensor.bedroom_humidity" && offset > 5 && offset < 7;
+        const value = syntheticValue(entityId + (attribute ?? ""), current, time);
+        rows.push(
+            attribute
+                ? { s: "cloudy", a: { [attribute]: value }, lu: time / 1000 }
+                : { s: unavailable ? "unavailable" : String(value), lu: time / 1000 },
+        );
+    }
+    return rows;
+}
+
 function entityState(entityId, state, attributes = {}) {
     return {
         entity_id: entityId,
@@ -171,6 +200,14 @@ export function mockHass(language = "en", onChange = () => {}) {
         { area_id: "living_room" },
     );
 
+    // Weather entity for the "outside" place of the climate card
+    addEntity(
+        "weather.home",
+        "cloudy",
+        { temperature: 2.8, humidity: 92, temperature_unit: "°C", friendly_name: "Home" },
+        {},
+    );
+
     // Area without sensors: the card picker must not suggest it
     areas.hallway = { area_id: "hallway", name: "Hallway" };
 
@@ -187,6 +224,47 @@ export function mockHass(language = "en", onChange = () => {}) {
         language,
         locale: { language, number_format: "language" },
         themes: { darkMode: false },
+        async callWS(message) {
+            console.log("callWS", message.type, message.entity_ids);
+            if (message.type !== "history/history_during_period") {
+                throw new Error(`Unknown message ${message.type}`);
+            }
+            // Answer a little later, like a real connection
+            await new Promise((resolve) => setTimeout(resolve, 300));
+            const start = Date.parse(message.start_time);
+            const end = Date.parse(message.end_time);
+            const result = {};
+            for (const entityId of message.entity_ids) {
+                const entity = states[entityId];
+                if (entityId.startsWith("weather.")) {
+                    result[entityId] = [
+                        ...syntheticHistory(
+                            entityId,
+                            entity.attributes.temperature,
+                            start,
+                            end,
+                            "temperature",
+                        ),
+                        ...syntheticHistory(
+                            entityId,
+                            entity.attributes.humidity,
+                            start,
+                            end,
+                            "humidity",
+                        ),
+                    ]
+                        .sort((a, b) => a.lu - b.lu)
+                        .map((row, index, rows) => ({
+                            ...row,
+                            // Each row carries all attributes, as Home Assistant records them
+                            a: { ...rows[index - 1]?.a, ...rows[index + 1]?.a, ...row.a },
+                        }));
+                } else {
+                    result[entityId] = syntheticHistory(entityId, Number(entity.state), start, end);
+                }
+            }
+            return result;
+        },
         async callService(domain, service, data) {
             console.log("callService", domain, service, data);
             // Like Home Assistant: a new states object, older hass objects stay unchanged

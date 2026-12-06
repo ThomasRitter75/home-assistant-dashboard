@@ -1,5 +1,6 @@
 import "./cards/room-card";
 import "./cards/device-list-card";
+import "./cards/climate-card";
 import { documentLanguage, localize } from "./localize/localize";
 
 declare const __VERSION__: string;
@@ -24,6 +25,11 @@ window.customCards.push({
     type: "ha-dashboard-room-card",
     name: localize(language, "picker.room_card.name"),
     description: localize(language, "picker.room_card.description"),
+});
+window.customCards.push({
+    type: "ha-dashboard-climate-card",
+    name: localize(language, "picker.climate_card.name"),
+    description: localize(language, "picker.climate_card.description"),
 });
 window.customCards.push({
     type: "ha-dashboard-device-list-card",

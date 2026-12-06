@@ -49,8 +49,11 @@ export interface HomeAssistant {
             | "space_comma"
             | "quote_decimal"
             | "none";
+        time_format?: "language" | "system" | "12" | "24";
     };
     themes: { darkMode: boolean };
+    /** False while the websocket connection is down */
+    connected?: boolean;
     /**
      * Translated attribute value, including translations of custom
      * integrations (HA 2023.9+). Not available in the local preview.
@@ -60,6 +63,7 @@ export interface HomeAssistant {
         attribute: string,
         value?: unknown,
     ): string;
+    callWS<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
     callService(
         domain: string,
         service: string,

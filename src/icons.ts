@@ -23,6 +23,10 @@ export const fanIcon =
 // Three dots, drawn as round caps of zero-length strokes
 export const moreIcon = "M5 12h0M12 12h0M19 12h0";
 export const closeIcon = "M6 6l12 12M18 6L6 18";
+export const arrowUpIcon = "M12 19V5M6 11l6-6 6 6";
+export const arrowDownIcon = "M12 5v14M6 13l6 6 6-6";
+export const deleteIcon = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
+export const addIcon = "M12 5v14M5 12h14";
 
 // Outline preset icons, keyed by climate preset mode
 export const presetIcons: Record<string, string> = {
