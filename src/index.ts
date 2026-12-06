@@ -23,34 +23,19 @@ declare global {
 
 registerFonts();
 
-// Card picker entries. hass is not available yet, so use the page language
+// Card picker entries. hass is not available yet, so use the page language.
+// HA shows no pictures there; with preview it renders each card live from
+// its getStubConfig() instead
 const language = documentLanguage();
 window.customCards ??= [];
-window.customCards.push({
-    type: "ha-dashboard-header-card",
-    name: localize(language, "picker.header_card.name"),
-    description: localize(language, "picker.header_card.description"),
-});
-window.customCards.push({
-    type: "ha-dashboard-room-card",
-    name: localize(language, "picker.room_card.name"),
-    description: localize(language, "picker.room_card.description"),
-});
-window.customCards.push({
-    type: "ha-dashboard-climate-card",
-    name: localize(language, "picker.climate_card.name"),
-    description: localize(language, "picker.climate_card.description"),
-});
-window.customCards.push({
-    type: "ha-dashboard-weather-card",
-    name: localize(language, "picker.weather_card.name"),
-    description: localize(language, "picker.weather_card.description"),
-});
-window.customCards.push({
-    type: "ha-dashboard-device-list-card",
-    name: localize(language, "picker.device_list_card.name"),
-    description: localize(language, "picker.device_list_card.description"),
-});
+for (const card of ["header", "room", "climate", "weather", "device_list"] as const) {
+    window.customCards.push({
+        type: `ha-dashboard-${card.replace("_", "-")}-card`,
+        name: localize(language, `picker.${card}_card.name`),
+        description: localize(language, `picker.${card}_card.description`),
+        preview: true,
+    });
+}
 
 console.info(
     `%c HA-DASHBOARD %c ${__VERSION__} `,
