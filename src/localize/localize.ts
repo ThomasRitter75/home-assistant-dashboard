@@ -71,6 +71,44 @@ export function localize(
     return text;
 }
 
+/** Base names of plural keys: en.json has "<base>_one" and "<base>_other". */
+export type PluralKey = TranslationKey extends infer Key
+    ? Key extends `${infer Base}_other`
+        ? Base
+        : never
+    : never;
+
+const pluralRules = new Map<string, Intl.PluralRules>();
+
+/**
+ * Translated text with the plural form for `count`, e.g. "1 Licht an" or
+ * "3 Lichter an". Keys are "<base>_<category>" with the categories of
+ * Intl.PluralRules; "<base>_other" always exists as the fallback.
+ */
+export function tn(
+    hass: HomeAssistant | undefined,
+    base: PluralKey,
+    count: number,
+    placeholders: Placeholders = {},
+): string {
+    const language = resolveLanguage(hassLanguage(hass));
+    let rules = pluralRules.get(language);
+    if (!rules) {
+        rules = new Intl.PluralRules(language);
+        pluralRules.set(language, rules);
+    }
+    const translations: Record<string, string | undefined> = languages[language] ?? {};
+    const english: Record<string, string | undefined> = en;
+    const key = `${base}_${rules.select(count)}`;
+    const other = `${base}_other`;
+    let text = translations[key] ?? translations[other] ?? english[key] ?? english[other] ?? other;
+    const values = { count: formatNumber(hass, count), ...placeholders };
+    for (const [name, value] of Object.entries(values)) {
+        text = text.replaceAll(`{${name}}`, String(value));
+    }
+    return text;
+}
+
 /** Shortcut for cards: translated text in the user's HA language. */
 export function t(
     hass: HomeAssistant | undefined,
@@ -164,6 +202,18 @@ export function formatWeekday(
     // Noon UTC of that day, formatted in UTC: the same weekday everywhere
     const date = new Date(`${key}T12:00:00Z`);
     return formatDate(hass, date, { weekday: style }, hassLanguage(hass), "UTC");
+}
+
+/**
+ * Date with weekday, day and month in the user's language and time zone:
+ * long "Sonntag, 6. Dezember", short "So., 6. Dez.".
+ */
+export function formatLongDate(
+    hass: HomeAssistant | undefined,
+    date: Date,
+    style: "long" | "short" = "long",
+): string {
+    return formatDate(hass, date, { weekday: style, day: "numeric", month: style });
 }
 
 export interface ZonedParts {

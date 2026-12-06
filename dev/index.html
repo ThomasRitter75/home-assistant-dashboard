@@ -58,6 +58,13 @@
                 padding: 16px 24px 32px;
                 max-width: 420px;
             }
+            #header {
+                display: grid;
+                gap: 24px;
+            }
+            #header > :last-child {
+                width: 343px;
+            }
             #grid {
                 display: grid;
                 gap: 16px;
@@ -81,6 +88,8 @@
                 <select id="lang"></select>
             </label>
         </header>
+        <h2>Header card (wide, and as on a phone)</h2>
+        <div id="header"></div>
         <h2>Room cards</h2>
         <div id="grid"></div>
         <h2>Weather cards (the second one has daily forecasts only)</h2>
@@ -148,6 +157,8 @@
                 climate.replaceChildren();
                 const weather = document.getElementById("weather");
                 weather.replaceChildren();
+                const header = document.getElementById("header");
+                header.replaceChildren();
                 const cards = [];
 
                 // Service calls in the test data hand back a new hass object
@@ -158,6 +169,13 @@
                 }
 
                 const hass = mockHass(language, update);
+                for (let index = 0; index < 2; index += 1) {
+                    const card = document.createElement("ha-dashboard-header-card");
+                    card.setConfig({ type: "custom:ha-dashboard-header-card" });
+                    card.hass = hass;
+                    cards.push(card);
+                    header.append(card);
+                }
                 for (const area of ["living_room", "bedroom", "bathroom"]) {
                     const card = document.createElement("ha-dashboard-room-card");
                     card.setConfig({ type: "custom:ha-dashboard-room-card", area });

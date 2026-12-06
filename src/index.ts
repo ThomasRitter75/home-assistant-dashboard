@@ -1,4 +1,5 @@
 import { registerFonts } from "./fonts";
+import "./cards/header-card";
 import "./cards/room-card";
 import "./cards/device-list-card";
 import "./cards/climate-card";
@@ -25,6 +26,11 @@ registerFonts();
 // Card picker entries. hass is not available yet, so use the page language
 const language = documentLanguage();
 window.customCards ??= [];
+window.customCards.push({
+    type: "ha-dashboard-header-card",
+    name: localize(language, "picker.header_card.name"),
+    description: localize(language, "picker.header_card.description"),
+});
 window.customCards.push({
     type: "ha-dashboard-room-card",
     name: localize(language, "picker.room_card.name"),

@@ -12,6 +12,7 @@ import "./room-card-editor";
 import "./device-list";
 import { parseColumns, type Columns } from "../editor-helpers";
 import { cardBase, tokens } from "../theme";
+import { co2WarnLevel, heatingState, type HeatingState } from "../climate";
 import { formatNumber, formatPercent, t, type TranslationKey } from "../localize/localize";
 import en from "../localize/languages/en.json";
 import {
@@ -43,7 +44,6 @@ export interface RoomCardConfig {
 }
 
 type SensorKey = "temperature" | "humidity" | "co2";
-type HeatingState = "heating" | "cooling" | "idle" | "off";
 
 interface Reading {
     value: number;
@@ -70,7 +70,6 @@ interface StatusBadge {
     slashed: boolean;
 }
 
-const co2WarnLevel = 900;
 // Popup width per column count: tile width, gap and dialog padding
 const popupTileWidth = 300;
 const popupGap = 10;
@@ -307,21 +306,6 @@ export class HaDashboardRoomCard extends LitElement {
         return climate && !unavailableStates.includes(climate.state) ? climate : undefined;
     }
 
-    /** Heating state for the status icon, or undefined if the thermostat does not say. */
-    private heatingState(climate: HassEntityState): HeatingState | undefined {
-        const action = climate.attributes.hvac_action;
-        if (climate.state === "off" || action === "off") {
-            return "off";
-        }
-        if (action === "heating" || action === "preheating") {
-            return "heating";
-        }
-        if (action === "cooling") {
-            return "cooling";
-        }
-        return action ? "idle" : undefined;
-    }
-
     private windowOpen(climate: HassEntityState | undefined): boolean {
         const windowSensor = this.entity(this.resolved.window);
         if (windowSensor) {
@@ -333,7 +317,7 @@ export class HaDashboardRoomCard extends LitElement {
 
     private statusBadges(climate: HassEntityState | undefined): StatusBadge[] {
         const badges: StatusBadge[] = [];
-        const heating = climate ? this.heatingState(climate) : undefined;
+        const heating = climate ? heatingState(climate) : undefined;
         if (heating) {
             badges.push({
                 label: t(this.hass, heatingLabels[heating]),

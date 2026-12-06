@@ -318,6 +318,17 @@ export function mockHass(language = "en", onChange = () => {}) {
         {},
     );
 
+    // A light group of all living room lights (as the group integration makes
+    // it): the header counts its members, never the group itself
+    const groupMembers = Object.keys(states).filter((id) => id.startsWith("light.living_room_"));
+    addEntity(
+        "light.living_room_all",
+        groupMembers.some((id) => states[id].state === "on") ? "on" : "off",
+        { entity_id: groupMembers, friendly_name: "Living room all" },
+        // No area, so the room card does not list it as an extra device
+        {},
+    );
+
     // Area without sensors: the card picker must not suggest it
     areas.hallway = { area_id: "hallway", name: "Hallway" };
 

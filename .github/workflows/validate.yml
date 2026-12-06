@@ -24,6 +24,7 @@ jobs:
                   test -f dist/ha-dashboard-fonts-OFL.txt
                   test -f dist/ha-dashboard-inter-latin.woff2
                   test -f dist/ha-dashboard-space-grotesk-latin.woff2
+                  test -f dist/ha-dashboard-space-grotesk-latin-600.woff2
 
     hacs:
         runs-on: ubuntu-latest
