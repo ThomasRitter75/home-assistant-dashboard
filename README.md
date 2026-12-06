@@ -4,6 +4,12 @@ Cards for Home Assistant: room cards with temperature, humidity, CO₂, heating 
 
 > Early development version. Included so far: the room card and the device list card.
 
+## About this project
+
+I designed these cards for my own home and the way I use Home Assistant. They are highly opinionated: the layout, the colours and what each card shows follow my own needs, for example humidity always comes first, and the heating parts are built around [Better Thermostat](https://github.com/KartoffelToby/better_thermostat).
+
+Anyone who finds them useful is welcome to use them. They are not meant to cover every setup or use case, though, and there are few options to change how they look or behave. If something does not fit your home, a more general card is probably the better choice.
+
 ## Installation via HACS
 
 [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=ThomasRitter75&repository=home-assistant-dashboard&category=plugin)
