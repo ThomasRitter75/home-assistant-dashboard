@@ -50,6 +50,16 @@ export interface HomeAssistant {
             | "quote_decimal"
             | "none";
         time_format?: "language" | "system" | "12" | "24";
+        /** "local" (browser) or "server" (HA's time zone) */
+        time_zone?: "local" | "server";
+    };
+    config?: { time_zone?: string };
+    /** Websocket connection; it reconnects by itself and keeps its identity */
+    connection?: {
+        subscribeMessage<T>(
+            callback: (message: T) => void,
+            message: { type: string; [key: string]: unknown },
+        ): Promise<() => Promise<void>>;
     };
     themes: { darkMode: boolean };
     /** False while the websocket connection is down */
@@ -63,6 +73,9 @@ export interface HomeAssistant {
         attribute: string,
         value?: unknown,
     ): string;
+    /** Translated state, e.g. a weather condition (HA 2023.12+). */
+    formatEntityState?(entityState: HassEntityState, state?: string): string;
+    localize?(key: string): string;
     callWS<T>(message: { type: string; [key: string]: unknown }): Promise<T>;
     callService(
         domain: string,

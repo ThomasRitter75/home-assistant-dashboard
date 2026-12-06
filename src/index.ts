@@ -2,6 +2,7 @@ import { registerFonts } from "./fonts";
 import "./cards/room-card";
 import "./cards/device-list-card";
 import "./cards/climate-card";
+import "./cards/weather-card";
 import { documentLanguage, localize } from "./localize/localize";
 
 declare const __VERSION__: string;
@@ -33,6 +34,11 @@ window.customCards.push({
     type: "ha-dashboard-climate-card",
     name: localize(language, "picker.climate_card.name"),
     description: localize(language, "picker.climate_card.description"),
+});
+window.customCards.push({
+    type: "ha-dashboard-weather-card",
+    name: localize(language, "picker.weather_card.name"),
+    description: localize(language, "picker.weather_card.description"),
 });
 window.customCards.push({
     type: "ha-dashboard-device-list-card",

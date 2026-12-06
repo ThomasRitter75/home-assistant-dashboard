@@ -74,6 +74,92 @@ const lightOffAttributes = {
     rgb_color: null,
 };
 
+// Weather conditions as HA translates them (only English and German here)
+const conditionNames = {
+    en: {
+        cloudy: "Cloudy",
+        fog: "Fog",
+        partlycloudy: "Partly cloudy",
+        pouring: "Pouring",
+        rainy: "Rainy",
+        snowy: "Snowy",
+        sunny: "Sunny",
+    },
+    de: {
+        cloudy: "Bewölkt",
+        fog: "Nebel",
+        partlycloudy: "Teilweise bewölkt",
+        pouring: "Strömender Regen",
+        rainy: "Regnerisch",
+        snowy: "Schnee",
+        sunny: "Sonnig",
+    },
+};
+
+// Synthetic forecasts in the shape of `weather/subscribe_forecast` events
+const dailyConditions = ["cloudy", "rainy", "partlycloudy", "sunny", "pouring", "snowy", "fog"];
+const hourlyConditions = ["cloudy", "cloudy", "rainy", "pouring", "rainy", "partlycloudy"];
+
+function dailyForecast() {
+    const day = new Date();
+    day.setHours(12, 0, 0, 0);
+    const highs = [2.7, 3.6, 4.1, 7.4, 7, 4.6, 3.3];
+    const lows = [0.5, 1.8, 2.7, 3.8, 4.9, 2.1, 1.3];
+    return highs.map((high, index) => ({
+        datetime: new Date(day.getTime() + index * 86400000).toISOString(),
+        condition: dailyConditions[index],
+        temperature: high,
+        templow: lows[index],
+        precipitation: [0.4, 6.2, 0.8, 0, 12.5, 2.1, 0][index],
+    }));
+}
+
+function hourlyForecast() {
+    const hour = new Date();
+    hour.setMinutes(0, 0, 0);
+    hour.setHours(hour.getHours() + 1);
+    return Array.from({ length: 48 }, (_, index) => {
+        const time = new Date(hour.getTime() + index * 3600000);
+        const phase = ((time.getHours() - 15) / 24) * 2 * Math.PI;
+        const rain = Math.max(0, 2.8 * Math.sin(((index - 6) / 14) * Math.PI));
+        return {
+            datetime: time.toISOString(),
+            condition: hourlyConditions[Math.floor(index / 8) % hourlyConditions.length],
+            temperature: Math.round((2 + 1.5 * Math.cos(phase)) * 10) / 10,
+            precipitation: Math.round(rain * 10) / 10,
+        };
+    });
+}
+
+// One connection for all hass objects, as in Home Assistant
+const connection = { subscribeMessage: subscribeForecast };
+
+/**
+ * hass.connection.subscribeMessage for `weather/subscribe_forecast`: sends a
+ * first event a little later and resolves to an unsubscribe function.
+ */
+async function subscribeForecast(callback, message) {
+    console.log("subscribeMessage", message.type, message.entity_id, message.forecast_type);
+    if (message.type !== "weather/subscribe_forecast") {
+        throw new Error(`Unknown message ${message.type}`);
+    }
+    const supported = { daily: 1, hourly: 2, twice_daily: 4 }[message.forecast_type];
+    const features = message.entity_id === "weather.station" ? 1 : 3;
+    if (!(features & supported)) {
+        throw { code: "forecast_not_supported", message: "Forecast type not supported" };
+    }
+    const timer = setTimeout(() => {
+        callback({
+            type: message.forecast_type,
+            forecast: message.forecast_type === "daily" ? dailyForecast() : hourlyForecast(),
+        });
+    }, 250);
+    return async () => {
+        console.log("unsubscribe", message.entity_id, message.forecast_type);
+        clearTimeout(timer);
+    };
+}
+
 // Synthetic 24 hour history: a daily wave around the current value, a value
 // every 10 minutes. The bathroom gets a shower peak, the bedroom humidity a gap
 const historyStep = 10 * 60 * 1000;
@@ -200,11 +286,35 @@ export function mockHass(language = "en", onChange = () => {}) {
         { area_id: "living_room" },
     );
 
-    // Weather entity for the "outside" place of the climate card
+    // Weather entity for the "outside" place of the climate card and the
+    // weather card. Supports daily and hourly forecasts (features 1 + 2)
     addEntity(
         "weather.home",
         "cloudy",
-        { temperature: 2.8, humidity: 92, temperature_unit: "°C", friendly_name: "Home" },
+        {
+            temperature: 2.8,
+            humidity: 92,
+            temperature_unit: "°C",
+            precipitation_unit: "mm",
+            wind_speed: 14,
+            wind_speed_unit: "km/h",
+            supported_features: 3,
+            friendly_name: "Home",
+        },
+        {},
+    );
+    // A second one with daily forecasts only: the weather card hides the meteogram
+    addEntity(
+        "weather.station",
+        "rainy",
+        {
+            temperature: 3.4,
+            humidity: 88,
+            temperature_unit: "°C",
+            precipitation_unit: "mm",
+            supported_features: 1,
+            friendly_name: "Station",
+        },
         {},
     );
 
@@ -216,13 +326,19 @@ export function mockHass(language = "en", onChange = () => {}) {
         states[entityId] = entityState(entityId, state, { ...previous.attributes, ...attributes });
     }
 
+    const names = conditionNames[language] ?? conditionNames.en;
     const hass = {
+        connection,
+        config: { time_zone: "Europe/Berlin" },
+        formatEntityState(entityState, state = entityState.state) {
+            return names[state] ?? state;
+        },
         states,
         entities,
         devices,
         areas,
         language,
-        locale: { language, number_format: "language" },
+        locale: { language, number_format: "language", time_zone: "local" },
         themes: { darkMode: false },
         async callWS(message) {
             console.log("callWS", message.type, message.entity_ids);

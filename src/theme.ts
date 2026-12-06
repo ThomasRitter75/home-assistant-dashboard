@@ -29,6 +29,8 @@ export const tokens = css`
         --hd-backdrop: rgba(15, 20, 30, 0.4);
         --hd-focus: #2f6fd6;
         --hd-co2-warn: #b45309;
+        /* General warnings in text, e.g. a missing entity */
+        --hd-warn-text: #b45309;
         --hd-menu-shadow: 0 12px 32px rgba(15, 20, 30, 0.16);
         --hd-humidity: #2f6fd6;
         --hd-temp-line: #bd6b1e;
@@ -38,6 +40,9 @@ export const tokens = css`
         --hd-heating: #c2410c;
         --hd-heating-idle: #a9afb8;
         --hd-window-open: #1d4fa8;
+        --hd-meteo-temperature: #d9534a;
+        --hd-meteo-precipitation: #5b8fe0;
+        --hd-meteo-precipitation-opacity: 0.55;
         --hd-cooling: #1d4fa8;
         /* Marker for values outside their range; not the temperature colour */
         --hd-warn: #d9822b;

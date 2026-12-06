@@ -116,6 +116,35 @@ export function formatPercent(hass: HomeAssistant | undefined, value: number): s
     return `${formatNumber(hass, value, { maximumFractionDigits: 0 })}${percentSuffix(hass)}`;
 }
 
+/**
+ * Time zone for dates, like HA's frontend: the browser's zone when the user
+ * chose "local" (the default) and the browser does not report UTC, otherwise
+ * the server's zone.
+ */
+export function resolveTimeZone(hass: HomeAssistant | undefined): string | undefined {
+    const browser = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const server = hass?.config?.time_zone;
+    if (hass?.locale?.time_zone === "server" || browser === "UTC") {
+        return server ?? browser;
+    }
+    return browser;
+}
+
+function formatDate(
+    hass: HomeAssistant | undefined,
+    date: Date,
+    options: Intl.DateTimeFormatOptions,
+    locale = hassLanguage(hass),
+    timeZone = resolveTimeZone(hass),
+): string {
+    try {
+        return new Intl.DateTimeFormat(locale, { ...options, timeZone }).format(date);
+    } catch {
+        // Unknown locale or time zone: fall back to the browser defaults
+        return new Intl.DateTimeFormat(undefined, options).format(date);
+    }
+}
+
 /** Formats a time of day following the user's HA time format setting. */
 export function formatTime(hass: HomeAssistant | undefined, date: Date): string {
     const setting = hass?.locale?.time_format;
@@ -123,10 +152,57 @@ export function formatTime(hass: HomeAssistant | undefined, date: Date): string 
     if (setting === "12" || setting === "24") {
         options.hour12 = setting === "12";
     }
-    const locale = setting === "system" ? undefined : hassLanguage(hass);
+    return formatDate(hass, date, options, setting === "system" ? undefined : hassLanguage(hass));
+}
+
+/** Short or long weekday name of a "YYYY-MM-DD" day key, e.g. "Mo" or "Montag". */
+export function formatWeekday(
+    hass: HomeAssistant | undefined,
+    key: string,
+    style: "short" | "long" = "short",
+): string {
+    // Noon UTC of that day, formatted in UTC: the same weekday everywhere
+    const date = new Date(`${key}T12:00:00Z`);
+    return formatDate(hass, date, { weekday: style }, hassLanguage(hass), "UTC");
+}
+
+export interface ZonedParts {
+    year: number;
+    month: number;
+    day: number;
+    hour: number;
+}
+
+/**
+ * Calendar day and hour of a date in the user's time zone. Built from
+ * formatToParts with a fixed locale, so it never depends on a locale's
+ * date pattern; an unknown time zone falls back to the browser's.
+ */
+export function zonedParts(hass: HomeAssistant | undefined, date: Date): ZonedParts {
+    const options: Intl.DateTimeFormatOptions = {
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        hourCycle: "h23",
+    };
+    let parts: Intl.DateTimeFormatPart[];
     try {
-        return new Intl.DateTimeFormat(locale, options).format(date);
+        parts = new Intl.DateTimeFormat("en-US", {
+            ...options,
+            timeZone: resolveTimeZone(hass),
+        }).formatToParts(date);
     } catch {
-        return new Intl.DateTimeFormat(undefined, options).format(date);
+        parts = new Intl.DateTimeFormat("en-US", options).formatToParts(date);
     }
+    const part = (type: Intl.DateTimeFormatPartTypes) =>
+        Number(parts.find((item) => item.type === type)?.value);
+    return { year: part("year"), month: part("month"), day: part("day"), hour: part("hour") % 24 };
+}
+
+/** Calendar day in the user's time zone as "YYYY-MM-DD", to compare days. */
+export function dayKey(hass: HomeAssistant | undefined, date: Date): string {
+    const { year, month, day } = zonedParts(hass, date);
+    const pad = (value: number) => String(value).padStart(2, "0");
+    return `${String(year).padStart(4, "0")}-${pad(month)}-${pad(day)}`;
 }
