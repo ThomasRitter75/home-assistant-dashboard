@@ -1,0 +1,64 @@
+import type { HomeAssistant } from "./ha-types";
+
+const unavailableStates = ["unavailable", "unknown"];
+
+/** Area of an entity: its own assignment first, otherwise its device's area. */
+export function entityArea(hass: HomeAssistant, entityId: string): string | undefined {
+    const entry = hass.entities?.[entityId];
+    if (!entry) {
+        return undefined;
+    }
+    if (entry.area_id) {
+        return entry.area_id;
+    }
+    if (entry.device_id) {
+        return hass.devices?.[entry.device_id]?.area_id ?? undefined;
+    }
+    return undefined;
+}
+
+/** Visible entities of an area, optionally filtered by domain. */
+export function areaEntities(hass: HomeAssistant, areaId: string, domain?: string): string[] {
+    return Object.values(hass.entities ?? {})
+        .filter((entry) => !entry.hidden && !entry.entity_category)
+        .map((entry) => entry.entity_id)
+        .filter(
+            (entityId) =>
+                (!domain || entityId.startsWith(`${domain}.`)) &&
+                entityArea(hass, entityId) === areaId,
+        );
+}
+
+/** All sensors in an area with the given device class, sorted by entity ID. */
+export function areaSensors(hass: HomeAssistant, areaId: string, deviceClass: string): string[] {
+    return areaEntities(hass, areaId, "sensor")
+        .filter((entityId) => hass.states[entityId]?.attributes.device_class === deviceClass)
+        .sort();
+}
+
+/**
+ * Default sensor of an area for a device class: the first one that currently
+ * reports a value, otherwise the first one at all. Users can override it.
+ */
+export function findAreaSensor(
+    hass: HomeAssistant,
+    areaId: string,
+    deviceClass: string,
+): string | undefined {
+    const candidates = areaSensors(hass, areaId, deviceClass);
+    const available = candidates.find(
+        (entityId) => !unavailableStates.includes(hass.states[entityId]?.state),
+    );
+    return available ?? candidates[0];
+}
+
+/** Areas that have a temperature or humidity sensor, in registry order. */
+export function areasWithClimateSensors(hass: HomeAssistant): string[] {
+    return Object.values(hass.areas ?? {})
+        .map((area) => area.area_id)
+        .filter(
+            (areaId) =>
+                areaSensors(hass, areaId, "temperature").length > 0 ||
+                areaSensors(hass, areaId, "humidity").length > 0,
+        );
+}

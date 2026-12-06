@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Ruimte",
+    "room_card.humidity_target": "Doelbereik {min}–{max} %",
+    "room_card.humidity_too_dry": "Te droog",
+    "room_card.humidity_too_humid": "Te vochtig",
+    "room_card.humidity_in_range": "Binnen doelbereik",
+    "room_card.co2_elevated": "CO₂ verhoogd",
+    "picker.room_card.name": "Thuis: ruimtekaart",
+    "picker.room_card.description": "Temperatuur, luchtvochtigheid en CO₂ van een ruimte",
+    "room_card.choose_area": "Kies een ruimte in de kaarteditor.",
+    "editor.area": "Ruimte",
+    "editor.name": "Naam (optioneel)",
+    "editor.temperature": "Temperatuursensor",
+    "editor.humidity": "Vochtigheidssensor",
+    "editor.co2": "CO₂-sensor",
+    "editor.humidity_min": "Doelvochtigheid: minimum",
+    "editor.humidity_max": "Doelvochtigheid: maximum",
+    "editor.auto": "Leeg = automatisch: {entity}",
+    "editor.auto_none": "Leeg = automatisch, maar geen passende sensor gevonden in deze ruimte"
+}

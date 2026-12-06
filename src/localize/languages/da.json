@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Rum",
+    "room_card.humidity_target": "Målområde {min}–{max} %",
+    "room_card.humidity_too_dry": "For tørt",
+    "room_card.humidity_too_humid": "For fugtigt",
+    "room_card.humidity_in_range": "Inden for målområdet",
+    "room_card.co2_elevated": "Forhøjet CO₂",
+    "picker.room_card.name": "Hjemme: rumkort",
+    "picker.room_card.description": "Temperatur, luftfugtighed og CO₂ i et rum",
+    "room_card.choose_area": "Vælg et område i korteditoren.",
+    "editor.area": "Område",
+    "editor.name": "Navn (valgfrit)",
+    "editor.temperature": "Temperatursensor",
+    "editor.humidity": "Fugtsensor",
+    "editor.co2": "CO₂-sensor",
+    "editor.humidity_min": "Målfugtighed: minimum",
+    "editor.humidity_max": "Målfugtighed: maksimum",
+    "editor.auto": "Tom = automatisk: {entity}",
+    "editor.auto_none": "Tom = automatisk, men der blev ikke fundet en passende sensor i dette område"
+}

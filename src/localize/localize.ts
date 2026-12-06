@@ -1,0 +1,102 @@
+import type { HomeAssistant } from "../ha-types";
+import { languages } from "./languages";
+import en from "./languages/en.json";
+
+export type TranslationKey = keyof typeof en;
+type Placeholders = Record<string, string | number>;
+
+const fallbackLanguage = "en";
+
+// HA number format setting → locale used for Intl.NumberFormat
+const numberFormatLocales: Record<string, string | undefined> = {
+    system: undefined,
+    comma_decimal: "en-US",
+    decimal_comma: "de-DE",
+    space_comma: "fr-FR",
+    none: "en-US",
+};
+
+/**
+ * Picks the best matching translation for a language code.
+ * Order: exact match ("pt-BR"), case-insensitive match, Chinese script,
+ * Norwegian variants, base language ("pt"), then English.
+ */
+export function resolveLanguage(code: string | undefined): string {
+    if (!code) {
+        return fallbackLanguage;
+    }
+    if (Object.hasOwn(languages, code)) {
+        return code;
+    }
+    const lower = code.toLowerCase();
+    const caseInsensitive = Object.keys(languages).find((name) => name.toLowerCase() === lower);
+    if (caseInsensitive) {
+        return caseInsensitive;
+    }
+    if (lower.startsWith("zh")) {
+        return /hant|tw|hk|mo/.test(lower) ? "zh-Hant" : "zh-Hans";
+    }
+    if (lower === "no" || lower === "nn") {
+        return "nb";
+    }
+    const base = lower.split(/[-_]/)[0];
+    if (Object.hasOwn(languages, base)) {
+        return base;
+    }
+    return fallbackLanguage;
+}
+
+/** Language the user selected in their Home Assistant profile. */
+export function hassLanguage(hass?: HomeAssistant): string | undefined {
+    return hass?.locale?.language ?? hass?.language;
+}
+
+/** Language before `hass` is available, e.g. when registering the card picker. */
+export function documentLanguage(): string | undefined {
+    return document.documentElement.lang || navigator.language;
+}
+
+/** Translated text for a key, with `{name}` placeholders filled in. */
+export function localize(
+    language: string | undefined,
+    key: TranslationKey,
+    placeholders: Placeholders = {},
+): string {
+    const translations = languages[resolveLanguage(language)];
+    let text = translations?.[key] ?? en[key] ?? key;
+    for (const [name, value] of Object.entries(placeholders)) {
+        text = text.replaceAll(`{${name}}`, String(value));
+    }
+    return text;
+}
+
+/** Shortcut for cards: translated text in the user's HA language. */
+export function t(
+    hass: HomeAssistant | undefined,
+    key: TranslationKey,
+    placeholders?: Placeholders,
+): string {
+    return localize(hassLanguage(hass), key, placeholders);
+}
+
+/** Formats a number following the user's HA number format setting. */
+export function formatNumber(
+    hass: HomeAssistant | undefined,
+    value: number,
+    options: Intl.NumberFormatOptions = {},
+): string {
+    const setting = hass?.locale?.number_format ?? "language";
+    const locale = Object.hasOwn(numberFormatLocales, setting)
+        ? numberFormatLocales[setting]
+        : hassLanguage(hass);
+    const formatOptions = { ...options };
+    if (setting === "none") {
+        formatOptions.useGrouping = false;
+    }
+    try {
+        return new Intl.NumberFormat(locale, formatOptions).format(value);
+    } catch {
+        // Unknown locale tag: fall back to the browser default
+        return new Intl.NumberFormat(undefined, formatOptions).format(value);
+    }
+}

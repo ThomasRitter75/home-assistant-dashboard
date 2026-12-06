@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Miestnosť",
+    "room_card.humidity_target": "Cieľový rozsah {min}–{max} %",
+    "room_card.humidity_too_dry": "Príliš sucho",
+    "room_card.humidity_too_humid": "Príliš vlhko",
+    "room_card.humidity_in_range": "V cieľovom rozsahu",
+    "room_card.co2_elevated": "Zvýšené CO₂",
+    "picker.room_card.name": "Domov: karta miestnosti",
+    "picker.room_card.description": "Teplota, vlhkosť a CO₂ miestnosti",
+    "room_card.choose_area": "V editore karty vyberte oblasť.",
+    "editor.area": "Oblasť",
+    "editor.name": "Názov (voliteľné)",
+    "editor.temperature": "Teplotný senzor",
+    "editor.humidity": "Senzor vlhkosti",
+    "editor.co2": "Senzor CO₂",
+    "editor.humidity_min": "Cieľová vlhkosť: minimum",
+    "editor.humidity_max": "Cieľová vlhkosť: maximum",
+    "editor.auto": "Prázdne = automaticky: {entity}",
+    "editor.auto_none": "Prázdne = automaticky, ale v tejto oblasti sa nenašiel vhodný senzor"
+}

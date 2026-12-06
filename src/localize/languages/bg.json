@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Стая",
+    "room_card.humidity_target": "Целеви диапазон {min}–{max} %",
+    "room_card.humidity_too_dry": "Твърде сухо",
+    "room_card.humidity_too_humid": "Твърде влажно",
+    "room_card.humidity_in_range": "В целевия диапазон",
+    "room_card.co2_elevated": "Повишен CO₂",
+    "picker.room_card.name": "У дома: карта на стая",
+    "picker.room_card.description": "Температура, влажност и CO₂ в стая",
+    "room_card.choose_area": "Изберете зона в редактора на картата.",
+    "editor.area": "Зона",
+    "editor.name": "Име (по избор)",
+    "editor.temperature": "Температурен сензор",
+    "editor.humidity": "Сензор за влажност",
+    "editor.co2": "Сензор за CO₂",
+    "editor.humidity_min": "Целева влажност: минимум",
+    "editor.humidity_max": "Целева влажност: максимум",
+    "editor.auto": "Празно = автоматично: {entity}",
+    "editor.auto_none": "Празно = автоматично, но в тази зона няма подходящ сензор"
+}

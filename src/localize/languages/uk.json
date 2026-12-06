@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Кімната",
+    "room_card.humidity_target": "Цільовий діапазон {min}–{max} %",
+    "room_card.humidity_too_dry": "Занадто сухо",
+    "room_card.humidity_too_humid": "Занадто волого",
+    "room_card.humidity_in_range": "У цільовому діапазоні",
+    "room_card.co2_elevated": "Підвищений CO₂",
+    "picker.room_card.name": "Дім: картка кімнати",
+    "picker.room_card.description": "Температура, вологість і CO₂ у кімнаті",
+    "room_card.choose_area": "Виберіть простір у редакторі картки.",
+    "editor.area": "Простір",
+    "editor.name": "Назва (необов'язково)",
+    "editor.temperature": "Датчик температури",
+    "editor.humidity": "Датчик вологості",
+    "editor.co2": "Датчик CO₂",
+    "editor.humidity_min": "Цільова вологість: мінімум",
+    "editor.humidity_max": "Цільова вологість: максимум",
+    "editor.auto": "Порожньо = автоматично: {entity}",
+    "editor.auto_none": "Порожньо = автоматично, але відповідного датчика в цьому просторі не знайдено"
+}

@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "房间",
+    "room_card.humidity_target": "目标范围 {min}–{max} %",
+    "room_card.humidity_too_dry": "过于干燥",
+    "room_card.humidity_too_humid": "过于潮湿",
+    "room_card.humidity_in_range": "在目标范围内",
+    "room_card.co2_elevated": "CO₂ 偏高",
+    "picker.room_card.name": "家：房间卡片",
+    "picker.room_card.description": "房间的温度、湿度和 CO₂",
+    "room_card.choose_area": "请在卡片编辑器中选择区域。",
+    "editor.area": "区域",
+    "editor.name": "名称（可选）",
+    "editor.temperature": "温度传感器",
+    "editor.humidity": "湿度传感器",
+    "editor.co2": "CO₂ 传感器",
+    "editor.humidity_min": "目标湿度：最小值",
+    "editor.humidity_max": "目标湿度：最大值",
+    "editor.auto": "留空 = 自动：{entity}",
+    "editor.auto_none": "留空 = 自动，但此区域中未找到匹配的传感器"
+}

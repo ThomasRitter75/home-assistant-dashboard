@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Helyiség",
+    "room_card.humidity_target": "Céltartomány {min}–{max} %",
+    "room_card.humidity_too_dry": "Túl száraz",
+    "room_card.humidity_too_humid": "Túl párás",
+    "room_card.humidity_in_range": "Céltartományban",
+    "room_card.co2_elevated": "Emelkedett CO₂",
+    "picker.room_card.name": "Otthon: helyiségkártya",
+    "picker.room_card.description": "Egy helyiség hőmérséklete, páratartalma és CO₂-szintje",
+    "room_card.choose_area": "Válasszon területet a kártyaszerkesztőben.",
+    "editor.area": "Terület",
+    "editor.name": "Név (opcionális)",
+    "editor.temperature": "Hőmérséklet-érzékelő",
+    "editor.humidity": "Páratartalom-érzékelő",
+    "editor.co2": "CO₂-érzékelő",
+    "editor.humidity_min": "Cél páratartalom: minimum",
+    "editor.humidity_max": "Cél páratartalom: maximum",
+    "editor.auto": "Üres = automatikus: {entity}",
+    "editor.auto_none": "Üres = automatikus, de ezen a területen nincs megfelelő érzékelő"
+}

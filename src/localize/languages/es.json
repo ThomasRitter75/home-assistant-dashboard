@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Habitación",
+    "room_card.humidity_target": "Rango objetivo {min}–{max} %",
+    "room_card.humidity_too_dry": "Demasiado seco",
+    "room_card.humidity_too_humid": "Demasiado húmedo",
+    "room_card.humidity_in_range": "En el rango objetivo",
+    "room_card.co2_elevated": "CO₂ elevado",
+    "picker.room_card.name": "Casa: tarjeta de habitación",
+    "picker.room_card.description": "Temperatura, humedad y CO₂ de una habitación",
+    "room_card.choose_area": "Elige un área en el editor de la tarjeta.",
+    "editor.area": "Área",
+    "editor.name": "Nombre (opcional)",
+    "editor.temperature": "Sensor de temperatura",
+    "editor.humidity": "Sensor de humedad",
+    "editor.co2": "Sensor de CO₂",
+    "editor.humidity_min": "Humedad objetivo: mínimo",
+    "editor.humidity_max": "Humedad objetivo: máximo",
+    "editor.auto": "Vacío = automático: {entity}",
+    "editor.auto_none": "Vacío = automático, pero no se encontró ningún sensor adecuado en esta área"
+}

@@ -1,0 +1,20 @@
+{
+    "room_card.default_name": "Oda",
+    "room_card.humidity_target": "Hedef aralık %{min}–{max}",
+    "room_card.humidity_too_dry": "Çok kuru",
+    "room_card.humidity_too_humid": "Çok nemli",
+    "room_card.humidity_in_range": "Hedef aralıkta",
+    "room_card.co2_elevated": "CO₂ yüksek",
+    "picker.room_card.name": "Ev: oda kartı",
+    "picker.room_card.description": "Bir odanın sıcaklığı, nemi ve CO₂ değeri",
+    "room_card.choose_area": "Kart düzenleyicide bir alan seçin.",
+    "editor.area": "Alan",
+    "editor.name": "Ad (isteğe bağlı)",
+    "editor.temperature": "Sıcaklık sensörü",
+    "editor.humidity": "Nem sensörü",
+    "editor.co2": "CO₂ sensörü",
+    "editor.humidity_min": "Hedef nem: en az",
+    "editor.humidity_max": "Hedef nem: en çok",
+    "editor.auto": "Boş = otomatik: {entity}",
+    "editor.auto_none": "Boş = otomatik, ancak bu alanda uygun sensör bulunamadı"
+}
