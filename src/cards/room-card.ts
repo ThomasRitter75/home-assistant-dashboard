@@ -1,4 +1,4 @@
-import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing, svg, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import type { HassEntityState, HomeAssistant } from "../ha-types";
 import {
@@ -299,15 +299,20 @@ export class HaDashboardRoomCard extends LitElement {
         return entityId ? this.hass?.states[entityId] : undefined;
     }
 
-    /** Value and unit of the configured sensor, or the area's default sensor. */
-    private readSensor(key: SensorKey): Reading | undefined {
+    /** The configured sensor, or the area's first available one. */
+    private sensorEntity(key: SensorKey): string | undefined {
         const candidates = this.resolved[key];
         // Same rule as findAreaSensor, but against the current states
-        const entityId =
+        return (
             candidates.find(
                 (candidate) => !unavailableStates.includes(this.entity(candidate)?.state ?? ""),
-            ) ?? candidates[0];
-        const entityState = this.entity(entityId);
+            ) ?? candidates[0]
+        );
+    }
+
+    /** Value and unit of the configured sensor, or the area's default sensor. */
+    private readSensor(key: SensorKey): Reading | undefined {
+        const entityState = this.entity(this.sensorEntity(key));
         if (!entityState || unavailableStates.includes(entityState.state)) {
             return undefined;
         }
@@ -815,6 +820,24 @@ export class HaDashboardRoomCard extends LitElement {
         </div>`;
     }
 
+    /**
+     * A reading. With a sensor it is a button that opens Home Assistant's
+     * detail dialog for it, which shows the sensor's history.
+     */
+    private renderReading(key: SensorKey, className: string, content: TemplateResult) {
+        const entityId = this.sensorEntity(key);
+        if (!entityId || !this.entity(entityId)) {
+            return html`<div class="reading ${className}">${content}</div>`;
+        }
+        return html`<button
+            class="reading ${className}"
+            title=${t(this.hass, "actions.show_details")}
+            @click=${() => openMoreInfo(this, entityId)}
+        >
+            ${content}
+        </button>`;
+    }
+
     protected override render() {
         const { config, hass } = this;
         if (!config || !hass) {
@@ -873,62 +896,81 @@ export class HaDashboardRoomCard extends LitElement {
                 </div>
                 <div class="readings">
                     <div class="values">
-                        <p class="temperature">
-                            ${
-                                temperature === undefined
-                                    ? "–"
-                                    : formatNumber(hass, temperature, {
-                                          minimumFractionDigits: 1,
-                                          maximumFractionDigits: 1,
-                                      })
-                            }<span class="temperature-unit"
-                                >&nbsp;<bdi dir="ltr"
-                                    >${temperatureReading?.unit ?? "°C"}</bdi
-                                ></span
-                            >
-                        </p>
+                        ${this.renderReading(
+                            "temperature",
+                            "temperature-reading",
+                            html`<span class="visually-hidden"
+                                    >${t(hass, "climate_card.temperature")}</span
+                                ><span class="temperature"
+                                    >${
+                                        temperature === undefined
+                                            ? "–"
+                                            : formatNumber(hass, temperature, {
+                                                  minimumFractionDigits: 1,
+                                                  maximumFractionDigits: 1,
+                                              })
+                                    }<span class="temperature-unit"
+                                        >&nbsp;<bdi dir="ltr"
+                                            >${temperatureReading?.unit ?? "°C"}</bdi
+                                        ></span
+                                    ></span
+                                >`,
+                        )}
                         <div class="secondary">
-                            <div>
-                                <p class="label">${t(hass, "room_card.humidity_label")}</p>
-                                <p
-                                    class="value ${humidityInRange ? "" : "out-of-range"}"
-                                    title=${humidityTitle}
-                                >
-                                    ${
-                                        humidity === undefined ? "–" : formatPercent(hass, humidity)
-                                    }${
-                                        humidityStatus && !humidityInRange
-                                            ? html`<span class="visually-hidden">
-                                                  (${humidityStatus})</span
-                                              >`
-                                            : nothing
-                                    }
-                                </p>
-                            </div>
+                            ${this.renderReading(
+                                "humidity",
+                                "",
+                                html`<span class="label"
+                                        >${t(hass, "room_card.humidity_label")}</span
+                                    >
+                                    <span
+                                        class="value ${humidityInRange ? "" : "out-of-range"}"
+                                        title=${humidityTitle}
+                                    >
+                                        ${
+                                            humidity === undefined
+                                                ? "–"
+                                                : formatPercent(hass, humidity)
+                                        }${
+                                            humidityStatus && !humidityInRange
+                                                ? html`<span class="visually-hidden">
+                                                      (${humidityStatus})</span
+                                                  >`
+                                                : nothing
+                                        }
+                                    </span>`,
+                            )}
                             ${
                                 co2 === undefined
                                     ? nothing
-                                    : html`<div>
-                                          <p class="label">${t(hass, "room_card.co2_label")}</p>
-                                          <p
-                                              class="value ${co2High ? "co2-high" : "co2-ok"}"
-                                              title=${
-                                                  co2High
-                                                      ? t(hass, "room_card.co2_elevated")
-                                                      : nothing
-                                              }
-                                          >
-                                              ${formatNumber(hass, co2, { maximumFractionDigits: 0 })}
-                                              <span class="unit">${co2Reading?.unit ?? "ppm"}</span
-                                              >${
-                                                  co2High
-                                                      ? html`<span class="visually-hidden">
-                                                            (${t(hass, "room_card.co2_elevated")})</span
-                                                        >`
-                                                      : nothing
-                                              }
-                                          </p>
-                                      </div>`
+                                    : this.renderReading(
+                                          "co2",
+                                          "",
+                                          html`<span class="label"
+                                                  >${t(hass, "room_card.co2_label")}</span
+                                              >
+                                              <span
+                                                  class="value ${co2High ? "co2-high" : "co2-ok"}"
+                                                  title=${
+                                                      co2High
+                                                          ? t(hass, "room_card.co2_elevated")
+                                                          : nothing
+                                                  }
+                                              >
+                                                  ${formatNumber(hass, co2, {
+                                                      maximumFractionDigits: 0,
+                                                  })}
+                                                  <span class="unit"
+                                                      >${co2Reading?.unit ?? "ppm"}</span
+                                                  >${
+                                                      co2High
+                                                          ? html`<span class="visually-hidden">
+                                                                (${t(hass, "room_card.co2_elevated")})</span
+                                                            >`
+                                                          : nothing
+                                                  }
+                                              </span>`,
+                                      )
                             }
                         </div>
                     </div>
@@ -1092,7 +1134,18 @@ export class HaDashboardRoomCard extends LitElement {
                 flex-wrap: wrap;
                 gap: 20px;
             }
+            /* A reading with a sensor is a button to its history */
+            .reading {
+                margin: -6px -8px;
+                padding: 6px 8px;
+                border: 0;
+                border-radius: var(--hd-radius-xs);
+                background: transparent;
+                color: inherit;
+                text-align: start;
+            }
             .temperature {
+                display: block;
                 font-family: var(--hd-font-num);
                 font-size: 56px;
                 font-weight: 500;
@@ -1110,10 +1163,12 @@ export class HaDashboardRoomCard extends LitElement {
                 padding-bottom: 2px;
             }
             .label {
+                display: block;
                 font-size: 12px;
                 color: var(--hd-muted);
             }
             .value {
+                display: block;
                 margin-top: 2px;
                 font-size: 16px;
                 font-weight: 600;
@@ -1256,6 +1311,11 @@ export class HaDashboardRoomCard extends LitElement {
                     width: 52px;
                     height: 52px;
                 }
+                /* Preset names are too long for the small button; the icon
+                   stays alone in the middle, the name is in the aria-label */
+                .preset-label {
+                    display: none;
+                }
             }
 
             /* Hover and pressed states; after the other rules, so they win over the
@@ -1274,6 +1334,7 @@ export class HaDashboardRoomCard extends LitElement {
             @media (hover: hover) {
                 .round:not([aria-disabled="true"]):hover,
                 .badge-button:hover,
+                button.reading:hover,
                 .preset-button:hover,
                 .menu [role="option"]:hover {
                     background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
@@ -1281,6 +1342,7 @@ export class HaDashboardRoomCard extends LitElement {
             }
             .round:not([aria-disabled="true"]):active,
             .badge-button:active,
+            button.reading:active,
             .preset-button:active,
             .menu [role="option"]:active {
                 background-image: linear-gradient(var(--hd-press), var(--hd-press));
@@ -1288,11 +1350,13 @@ export class HaDashboardRoomCard extends LitElement {
             @media (prefers-reduced-motion: no-preference) {
                 .round,
                 .badge-button,
+                button.reading,
                 .preset-button {
                     transition: transform 80ms ease-out;
                 }
                 .round:not([aria-disabled="true"]):active,
                 .badge-button:active,
+                button.reading:active,
                 .preset-button:active {
                     transform: scale(0.97);
                 }
