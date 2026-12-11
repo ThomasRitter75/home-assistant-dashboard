@@ -71,7 +71,7 @@
     "editor.window": "Okenní kontakt",
     "editor.auto_lights": "Prázdné = všechna světla v této oblasti ({count})",
     "editor.auto_window": "Prázdné = okenní kontakt z termostatu (Better Thermostat)",
-    "editor.devices": "Světla a ventilátory",
+    "editor.devices": "Zařízení",
     "editor.columns": "Sloupce",
     "editor.columns_auto": "Automaticky",
     "editor.popup_columns": "Sloupce v okně zařízení",

@@ -71,7 +71,7 @@
     "editor.window": "Vinduskontakt",
     "editor.auto_lights": "Tom = alle lys i området ({count})",
     "editor.auto_window": "Tom = vinduskontakt fra termostaten (Better Thermostat)",
-    "editor.devices": "Lys og vifter",
+    "editor.devices": "Enheter",
     "editor.columns": "Kolonner",
     "editor.columns_auto": "Automatisk",
     "editor.popup_columns": "Kolonner i enhetsvinduet",

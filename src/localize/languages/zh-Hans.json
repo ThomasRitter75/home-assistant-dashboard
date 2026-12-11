@@ -71,7 +71,7 @@
     "editor.window": "窗户传感器",
     "editor.auto_lights": "留空 = 此区域的所有灯光（{count}）",
     "editor.auto_window": "留空 = 恒温器的窗户传感器（Better Thermostat）",
-    "editor.devices": "灯和风扇",
+    "editor.devices": "设备",
     "editor.columns": "列数",
     "editor.columns_auto": "自动",
     "editor.popup_columns": "设备弹窗中的列数",

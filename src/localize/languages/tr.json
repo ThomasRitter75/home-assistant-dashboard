@@ -71,7 +71,7 @@
     "editor.window": "Pencere kontağı",
     "editor.auto_lights": "Boş = bu alandaki tüm ışıklar ({count})",
     "editor.auto_window": "Boş = termostatın pencere kontağı (Better Thermostat)",
-    "editor.devices": "Işıklar ve fanlar",
+    "editor.devices": "Cihazlar",
     "editor.columns": "Sütunlar",
     "editor.columns_auto": "Otomatik",
     "editor.popup_columns": "Cihaz penceresindeki sütunlar",

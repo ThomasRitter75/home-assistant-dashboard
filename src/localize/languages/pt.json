@@ -71,7 +71,7 @@
     "editor.window": "Contacto de janela",
     "editor.auto_lights": "Vazio = todas as luzes desta área ({count})",
     "editor.auto_window": "Vazio = contacto de janela do termóstato (Better Thermostat)",
-    "editor.devices": "Luzes e ventoinhas",
+    "editor.devices": "Dispositivos",
     "editor.columns": "Colunas",
     "editor.columns_auto": "Automático",
     "editor.popup_columns": "Colunas na janela de dispositivos",

@@ -71,7 +71,7 @@
     "editor.window": "Cảm biến cửa sổ",
     "editor.auto_lights": "Để trống = tất cả đèn trong khu vực này ({count})",
     "editor.auto_window": "Để trống = cảm biến cửa sổ của bộ điều nhiệt (Better Thermostat)",
-    "editor.devices": "Đèn và quạt",
+    "editor.devices": "Thiết bị",
     "editor.columns": "Cột",
     "editor.columns_auto": "Tự động",
     "editor.popup_columns": "Số cột trong cửa sổ thiết bị",

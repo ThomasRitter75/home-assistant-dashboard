@@ -71,7 +71,7 @@
     "editor.window": "Contact de fenêtre",
     "editor.auto_lights": "Vide = toutes les lumières de cette pièce ({count})",
     "editor.auto_window": "Vide = contact de fenêtre du thermostat (Better Thermostat)",
-    "editor.devices": "Lumières et ventilateurs",
+    "editor.devices": "Appareils",
     "editor.columns": "Colonnes",
     "editor.columns_auto": "Automatique",
     "editor.popup_columns": "Colonnes dans la fenêtre des appareils",

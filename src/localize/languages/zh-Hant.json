@@ -71,7 +71,7 @@
     "editor.window": "窗戶感測器",
     "editor.auto_lights": "留空 = 此區域的所有燈光（{count}）",
     "editor.auto_window": "留空 = 恆溫器的窗戶感測器（Better Thermostat）",
-    "editor.devices": "燈與風扇",
+    "editor.devices": "裝置",
     "editor.columns": "欄數",
     "editor.columns_auto": "自動",
     "editor.popup_columns": "裝置視窗中的欄數",

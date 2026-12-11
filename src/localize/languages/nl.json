@@ -71,7 +71,7 @@
     "editor.window": "Raamcontact",
     "editor.auto_lights": "Leeg = alle lampen in deze ruimte ({count})",
     "editor.auto_window": "Leeg = raamcontact van de thermostaat (Better Thermostat)",
-    "editor.devices": "Lampen en ventilatoren",
+    "editor.devices": "Apparaten",
     "editor.columns": "Kolommen",
     "editor.columns_auto": "Automatisch",
     "editor.popup_columns": "Kolommen in het apparatenvenster",

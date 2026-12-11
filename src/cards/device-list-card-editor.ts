@@ -9,7 +9,7 @@ import {
     loadHaForm,
     type SchemaItem,
 } from "../editor-helpers";
-import { areaDevices } from "../areas";
+import { areaDevices, onOffDomains } from "../areas";
 import type { DeviceListCardConfig } from "./device-list-card";
 import type { SpecialAction } from "../special-actions";
 import "./special-actions-editor";
@@ -19,7 +19,9 @@ const baseSchema: SchemaItem[] = [
     { name: "name", selector: { text: {} } },
     {
         name: "devices",
-        selector: { entity: { multiple: true, filter: { domain: ["light", "fan"] } } },
+        // Lights and fans come from the area on their own; anything else that
+        // turns on and off can be added by hand
+        selector: { entity: { multiple: true, filter: { domain: onOffDomains } } },
     },
 ];
 

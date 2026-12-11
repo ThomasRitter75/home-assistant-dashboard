@@ -71,7 +71,7 @@
     "editor.window": "Επαφή παραθύρου",
     "editor.auto_lights": "Κενό = όλα τα φώτα της περιοχής ({count})",
     "editor.auto_window": "Κενό = επαφή παραθύρου από τον θερμοστάτη (Better Thermostat)",
-    "editor.devices": "Φώτα και ανεμιστήρες",
+    "editor.devices": "Συσκευές",
     "editor.columns": "Στήλες",
     "editor.columns_auto": "Αυτόματα",
     "editor.popup_columns": "Στήλες στο παράθυρο συσκευών",

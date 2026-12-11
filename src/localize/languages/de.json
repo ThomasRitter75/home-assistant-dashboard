@@ -71,7 +71,7 @@
     "editor.window": "Fensterkontakt",
     "editor.auto_lights": "Leer = alle Lichter in diesem Bereich ({count})",
     "editor.auto_window": "Leer = Fensterkontakt aus dem Thermostat (Better Thermostat)",
-    "editor.devices": "Lichter und Ventilatoren",
+    "editor.devices": "Geräte",
     "editor.columns": "Spalten",
     "editor.columns_auto": "Automatisch",
     "editor.popup_columns": "Spalten im Geräte-Popup",

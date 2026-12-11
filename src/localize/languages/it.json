@@ -71,7 +71,7 @@
     "editor.window": "Contatto finestra",
     "editor.auto_lights": "Vuoto = tutte le luci di quest'area ({count})",
     "editor.auto_window": "Vuoto = contatto finestra del termostato (Better Thermostat)",
-    "editor.devices": "Luci e ventilatori",
+    "editor.devices": "Dispositivi",
     "editor.columns": "Colonne",
     "editor.columns_auto": "Automatico",
     "editor.popup_columns": "Colonne nella finestra dei dispositivi",

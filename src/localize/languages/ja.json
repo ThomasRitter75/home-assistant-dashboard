@@ -71,7 +71,7 @@
     "editor.window": "窓センサー",
     "editor.auto_lights": "空欄 = このエリアのすべての照明 ({count})",
     "editor.auto_window": "空欄 = サーモスタットの窓センサー (Better Thermostat)",
-    "editor.devices": "照明とファン",
+    "editor.devices": "デバイス",
     "editor.columns": "列数",
     "editor.columns_auto": "自動",
     "editor.popup_columns": "デバイス画面の列数",

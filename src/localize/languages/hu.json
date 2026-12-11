@@ -71,7 +71,7 @@
     "editor.window": "Ablakérzékelő",
     "editor.auto_lights": "Üres = a terület összes lámpája ({count})",
     "editor.auto_window": "Üres = a termosztát ablakérzékelője (Better Thermostat)",
-    "editor.devices": "Lámpák és ventilátorok",
+    "editor.devices": "Eszközök",
     "editor.columns": "Oszlopok",
     "editor.columns_auto": "Automatikus",
     "editor.popup_columns": "Oszlopok az eszközablakban",

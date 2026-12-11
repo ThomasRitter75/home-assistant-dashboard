@@ -71,7 +71,7 @@
     "editor.window": "창문 센서",
     "editor.auto_lights": "비워 두기 = 이 영역의 모든 조명 ({count})",
     "editor.auto_window": "비워 두기 = 온도조절기의 창문 센서 (Better Thermostat)",
-    "editor.devices": "조명 및 선풍기",
+    "editor.devices": "기기",
     "editor.columns": "열",
     "editor.columns_auto": "자동",
     "editor.popup_columns": "기기 창의 열 수",

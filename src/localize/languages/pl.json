@@ -71,7 +71,7 @@
     "editor.window": "Czujnik okna",
     "editor.auto_lights": "Puste = wszystkie światła w tym obszarze ({count})",
     "editor.auto_window": "Puste = czujnik okna z termostatu (Better Thermostat)",
-    "editor.devices": "Światła i wentylatory",
+    "editor.devices": "Urządzenia",
     "editor.columns": "Kolumny",
     "editor.columns_auto": "Automatycznie",
     "editor.popup_columns": "Kolumny w oknie urządzeń",

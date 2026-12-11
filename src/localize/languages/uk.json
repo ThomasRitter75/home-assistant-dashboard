@@ -71,7 +71,7 @@
     "editor.window": "Датчик вікна",
     "editor.auto_lights": "Порожньо = усе світло в цьому просторі ({count})",
     "editor.auto_window": "Порожньо = датчик вікна з термостата (Better Thermostat)",
-    "editor.devices": "Світильники й вентилятори",
+    "editor.devices": "Пристрої",
     "editor.columns": "Стовпці",
     "editor.columns_auto": "Автоматично",
     "editor.popup_columns": "Стовпці у вікні пристроїв",

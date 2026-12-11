@@ -71,7 +71,7 @@
     "editor.window": "खिड़की संपर्क",
     "editor.auto_lights": "खाली = इस क्षेत्र की सभी लाइटें ({count})",
     "editor.auto_window": "खाली = थर्मोस्टैट का खिड़की संपर्क (Better Thermostat)",
-    "editor.devices": "लाइटें और पंखे",
+    "editor.devices": "डिवाइस",
     "editor.columns": "कॉलम",
     "editor.columns_auto": "स्वचालित",
     "editor.popup_columns": "डिवाइस विंडो में कॉलम",
