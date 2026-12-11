@@ -46,16 +46,37 @@ const redrawInterval = 5 * 60 * 1000;
 // Retry when the entity is not loaded yet, e.g. right after HA starts
 const retryDelay = 15 * 1000;
 
-/** Rounds the precipitation axis up to a readable maximum; inches use tenths. */
-function precipitationMax(value: number, unit: string): number {
-    const scale = unit === "in" ? 0.1 : 1;
-    const steps = value / scale;
-    if (steps <= 1) {
-        return scale;
+/** Rain intensity bands of the precipitation axis, from the bottom up. */
+const rainLevels = ["light", "moderate", "heavy"] as const;
+// Upper limits of the bands in mm per hour, as the German weather service
+// classes rain; the heavy band ends where bars stop growing
+const rainLimitsMm = [2.5, 10, 30];
+const millimetresPerInch = 25.4;
+
+/** Band limits in the entity's precipitation unit, per hour. */
+function rainLimits(unit: string): number[] {
+    if (unit === "in") {
+        return rainLimitsMm.map((limit) => limit / millimetresPerInch);
     }
-    const rounded = steps <= 10 ? Math.ceil(steps) : Math.ceil(steps / 5) * 5;
-    // Avoid floating point noise such as 0.30000000000000004
-    return Number((rounded * scale).toFixed(1));
+    return rainLimitsMm;
+}
+
+/** Index of the band a rate per hour falls into. */
+function rainLevel(rate: number, limits: number[]): number {
+    const index = limits.findIndex((limit) => rate < limit);
+    return index === -1 ? limits.length - 1 : index;
+}
+
+/**
+ * Bar height as a share of the plot: the axis is fixed, each band takes a
+ * third, and the scale is linear within a band. So drizzle stays low and a
+ * downpour reaches the top band whatever else the day brings.
+ */
+function rainHeight(rate: number, limits: number[]): number {
+    const level = rainLevel(rate, limits);
+    const lower = level === 0 ? 0 : limits[level - 1];
+    const share = Math.min(1, (rate - lower) / (limits[level] - lower));
+    return (level + share) / limits.length;
 }
 
 /** Whether a weather entity has a state the card can show. */
@@ -427,12 +448,18 @@ export class HaDashboardWeatherCard extends LitElement {
         unit: string,
         precipitationUnit: string,
     ): string {
+        // Rain is given per hour, with the band the highest rate falls into
         const withUnit = (value: string, suffix: string) => `${value}\u00a0${suffix}`;
         const temperature = {
             min: withUnit(this.format(Math.min(...temperatures)), unit),
             max: withUnit(this.format(Math.max(...temperatures)), unit),
         };
-        const precipitation = withUnit(this.format(Math.max(...rain), 1), precipitationUnit);
+        const rainMax = Math.max(...rain);
+        const level = rainLevels[rainLevel(rainMax, rainLimits(precipitationUnit))];
+        const precipitation = `${withUnit(this.format(rainMax, 1), `${precipitationUnit}/h`)} (${t(
+            this.hass,
+            `weather_card.rain_${level}`,
+        )})`;
         if (temperatures.length > 0 && rain.length > 0) {
             return t(this.hass, "weather_card.meteogram_label", { ...temperature, precipitation });
         }
@@ -457,9 +484,10 @@ export class HaDashboardWeatherCard extends LitElement {
         const temperatures = points
             .map((point) => point.temperature)
             .filter((value): value is number => value !== undefined);
-        const rain = points
-            .map((point) => point.precipitation)
-            .filter((value): value is number => value !== undefined);
+        // Rates per hour, so 3-hour entries compare with hourly ones
+        const rain = points.flatMap((point) =>
+            point.precipitation === undefined ? [] : [point.precipitation / point.hours],
+        );
         const hasRain = rain.length > 0;
         if (points.length < minPoints || (temperatures.length === 0 && !hasRain)) {
             return nothing;
@@ -475,7 +503,7 @@ export class HaDashboardWeatherCard extends LitElement {
         if ((high - low) % 2 !== 0) {
             high += 1;
         }
-        const rainMax = precipitationMax(Math.max(0, ...rain), precipitationUnit);
+        const limits = rainLimits(precipitationUnit);
         const y = (value: number) => chartHeight - ((value - low) / (high - low)) * chartHeight;
         const line = points
             .filter((point) => point.temperature !== undefined)
@@ -498,23 +526,23 @@ export class HaDashboardWeatherCard extends LitElement {
                             : nothing
                     }
                 </div>
-                <div class="plot" role="img" aria-label=${label}>
+                <div class="plot ${hasRain ? "rain-bands" : ""}" role="img" aria-label=${label}>
                     <!-- Physical positions: the whole plot is mirrored in RTL -->
                     ${
                         hasRain
                             ? html`<div class="bars" aria-hidden="true">
-                                  ${points.map((point) =>
-                                      point.precipitation
-                                          ? html`<span
-                                                style="left: ${point.start * 100}%; width: ${
-                                                    (point.end - point.start) * 100
-                                                }%; height: ${Math.min(
-                                                    100,
-                                                    (point.precipitation / rainMax) * 100,
-                                                )}%"
-                                            ></span>`
-                                          : nothing,
-                                  )}
+                                  ${points.map((point) => {
+                                      if (!point.precipitation) {
+                                          return nothing;
+                                      }
+                                      const rate = point.precipitation / point.hours;
+                                      return html`<span
+                                          class=${rainLevels[rainLevel(rate, limits)]}
+                                          style="left: ${point.start * 100}%; width: ${
+                                              (point.end - point.start) * 100
+                                          }%; height: ${rainHeight(rate, limits) * 100}%"
+                                      ></span>`;
+                                  })}
                               </div>`
                             : nothing
                     }
@@ -533,9 +561,14 @@ export class HaDashboardWeatherCard extends LitElement {
                 ${
                     hasRain
                         ? html`<div class="axis precipitation-axis" aria-hidden="true">
-                              <span>${formatNumber(this.hass, rainMax)} ${precipitationUnit}</span>
-                              <span>${formatNumber(this.hass, rainMax / 2)}</span>
-                              <span>${formatNumber(this.hass, 0)}</span>
+                              ${[...rainLevels]
+                                  .reverse()
+                                  .map(
+                                      (level) =>
+                                          html`<span
+                                              >${t(this.hass, `weather_card.rain_${level}`)}</span
+                                          >`,
+                                  )}
                           </div>`
                         : nothing
                 }
@@ -722,15 +755,22 @@ export class HaDashboardWeatherCard extends LitElement {
                 border-radius: 2px;
                 background: var(--hd-temp-line);
             }
+            /* The three intensity colours, light at the bottom as in the plot */
             .precipitation-key {
                 width: 10px;
                 height: 10px;
                 border-radius: 2px;
-                background: var(--hd-meteo-precipitation);
+                background: linear-gradient(
+                    to top,
+                    var(--hd-meteo-rain-light) 0 34%,
+                    var(--hd-meteo-rain-moderate) 34% 67%,
+                    var(--hd-meteo-rain-heavy) 67%
+                );
             }
             .chart {
                 display: grid;
-                grid-template-columns: 34px minmax(0, 1fr) 40px;
+                /* The rain axis holds words, their width depends on the language */
+                grid-template-columns: 34px minmax(0, 1fr) auto;
                 column-gap: 6px;
                 row-gap: 6px;
             }
@@ -753,21 +793,44 @@ export class HaDashboardWeatherCard extends LitElement {
                 color: var(--hd-temp-text);
                 text-align: end;
             }
+            /* Each band label sits in the middle of its third */
+            .precipitation-axis {
+                display: grid;
+                grid-template-rows: repeat(3, minmax(0, 1fr));
+                align-items: center;
+                white-space: nowrap;
+            }
             .plot {
                 position: relative;
                 border-block: 1px solid var(--hd-border);
                 /* Mirror in right-to-left languages, like the climate chart */
                 transform: scaleX(var(--scale-direction, 1));
             }
+            /* Borders between the intensity bands, behind the bars */
+            .plot.rain-bands::before {
+                content: "";
+                position: absolute;
+                inset: calc(100% / 3) 0;
+                border-block: 1px dashed var(--hd-border);
+            }
             .bars span {
                 position: absolute;
                 bottom: 0;
+                /* Drizzle stays visible */
+                min-height: 2px;
                 box-sizing: border-box;
                 border-inline: 1.5px solid transparent;
-                background: var(--hd-meteo-precipitation);
                 background-clip: padding-box;
                 border-radius: 3px 3px 0 0;
-                opacity: var(--hd-meteo-precipitation-opacity);
+            }
+            .bars .light {
+                background-color: var(--hd-meteo-rain-light);
+            }
+            .bars .moderate {
+                background-color: var(--hd-meteo-rain-moderate);
+            }
+            .bars .heavy {
+                background-color: var(--hd-meteo-rain-heavy);
             }
             .plot svg {
                 position: absolute;

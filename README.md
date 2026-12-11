@@ -220,7 +220,7 @@ Current weather, the forecast for the coming days and a meteogram for the next 2
 
 - **Current values:** temperature, condition and humidity, with an icon for the condition.
 - **Forecast:** up to seven days with high and low; today is highlighted. Some weather services send fewer days, and the row then shows those.
-- **Meteogram:** precipitation as bars (right axis) and temperature as a line (left axis) for the next 24 hours. It needs an hourly forecast. Weather services without one show no meteogram.
+- **Meteogram:** precipitation as bars (right axis) and temperature as a line (left axis) for the next 24 hours. The rain axis is fixed and split into three bands, light (below 2.5 mm/h), moderate (up to 10 mm/h) and heavy, so drizzle stays low and a downpour stands out. The bars take the colour of their band. It needs an hourly forecast. Weather services without one show no meteogram.
 
 Units come from the weather entity, so °F and inches work as well.
 

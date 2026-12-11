@@ -129,6 +129,8 @@ export interface MeteogramPoint {
     /** Position from 0 to 1 within the 24 hours */
     start: number;
     end: number;
+    /** Hours the entry covers, also for the last one cut off at the end */
+    hours: number;
     temperature?: number;
     precipitation?: number;
 }
@@ -163,6 +165,7 @@ export function meteogramPoints(
         points.push({
             start: (time - from) / span,
             end: Math.min(1, (time + step - from) / span),
+            hours: step / 3600000,
             temperature: finite(entry.temperature),
             precipitation: finite(entry.precipitation),
         });

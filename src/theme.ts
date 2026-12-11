@@ -53,8 +53,10 @@ export const tokens = css`
         --hd-heating: #c2410c;
         --hd-heating-idle: #a9afb8;
         --hd-window-open: #1d4fa8;
-        --hd-meteo-precipitation: #5b8fe0;
-        --hd-meteo-precipitation-opacity: 0.55;
+        /* Rain intensity in the meteogram: darker means more */
+        --hd-meteo-rain-light: #9dbcf0;
+        --hd-meteo-rain-moderate: #4a7fd8;
+        --hd-meteo-rain-heavy: #1d3d94;
         --hd-cooling: #1d4fa8;
         /* Warning marks: values outside their range, the CO₂ chip's dot */
         --hd-warn: #c87421;
@@ -105,8 +107,10 @@ export const tokens = css`
         --hd-heating-idle: #6b7280;
         /* The blues of window, cooling, fan icon and focus are one value on purpose */
         --hd-window-open: #6b9bf0;
-        --hd-meteo-precipitation: #6f9fee;
-        --hd-meteo-precipitation-opacity: 0.7;
+        /* On dark, more rain is lighter */
+        --hd-meteo-rain-light: #3b5a8f;
+        --hd-meteo-rain-moderate: #6f9fee;
+        --hd-meteo-rain-heavy: #c4dbff;
         --hd-cooling: #6b9bf0;
         /* The same orange as the warning text: amber would match the lights dot */
         --hd-warn: #f0a050;

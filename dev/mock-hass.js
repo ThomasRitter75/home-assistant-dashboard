@@ -121,7 +121,9 @@ function hourlyForecast() {
     return Array.from({ length: 48 }, (_, index) => {
         const time = new Date(hour.getTime() + index * 3600000);
         const phase = ((time.getHours() - 15) / 24) * 2 * Math.PI;
-        const rain = Math.max(0, 2.8 * Math.sin(((index - 6) / 14) * Math.PI));
+        // Steady rain with a short downpour, so all three intensity bands show
+        const downpour = { 15: 4.5, 16: 13.5, 17: 6 }[index] ?? 0;
+        const rain = Math.max(0, 2.2 * Math.sin(((index - 6) / 14) * Math.PI)) + downpour;
         return {
             datetime: time.toISOString(),
             condition: hourlyConditions[Math.floor(index / 8) % hourlyConditions.length],
