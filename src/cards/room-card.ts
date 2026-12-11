@@ -1173,13 +1173,10 @@ export class HaDashboardRoomCard extends LitElement {
                 font-size: 16px;
                 font-weight: 600;
             }
-            .value.out-of-range {
-                text-decoration: underline wavy var(--hd-warn);
-                text-underline-offset: 4px;
-            }
             .co2-ok {
                 color: var(--hd-ok);
             }
+            .value.out-of-range,
             .co2-high {
                 color: var(--hd-warn-text);
             }
