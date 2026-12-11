@@ -36,6 +36,18 @@ export const arrowDownIcon = "M12 5v14M6 13l6 6 6-6";
 export const deleteIcon = "M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3";
 export const addIcon = "M12 5v14M5 12h14";
 export const checkIcon = "M5 12.5l4.5 4.5L19 7.5";
+export const chevronIcon = "M9 6l6 6-6 6";
+
+// Outline icons for special functions on hold: the badge on a device icon and
+// the entries of its menu
+export const timerIcon = "M12 8v5l3 2M12 21a8 8 0 1 0 0-16a8 8 0 0 0 0 16zM10 2h4";
+export const playIcon = "M8 5.5v13l10-6.5z";
+export const sliderIcon = "M4 7h10M18 7h2M4 17h4M12 17h8M14 4.5v5M8 14.5v5";
+export const linkIcon =
+    "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5";
+export const listIcon = "M5 7h14M5 12h14M5 17h9";
+export const alertIcon = "M12 6v8M12 18.5v.5";
+export const infoIcon = "M12 11v6M12 7.5v.5M12 21a9 9 0 1 0 0-18a9 9 0 0 0 0 18z";
 
 // Outline preset icons, keyed by climate preset mode
 export const presetIcons: Record<string, string> = {

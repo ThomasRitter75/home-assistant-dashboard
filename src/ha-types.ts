@@ -62,6 +62,8 @@ export interface HomeAssistant {
         ): Promise<() => Promise<void>>;
     };
     themes: { darkMode: boolean };
+    /** The signed-in user, e.g. for exemptions from a confirmation */
+    user?: { id: string; name?: string };
     /** False while the websocket connection is down */
     connected?: boolean;
     /**

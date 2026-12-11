@@ -11,6 +11,8 @@ import {
 } from "../editor-helpers";
 import { areaDevices } from "../areas";
 import type { DeviceListCardConfig } from "./device-list-card";
+import type { SpecialAction } from "../special-actions";
+import "./special-actions-editor";
 
 const baseSchema: SchemaItem[] = [
     { name: "area", selector: { area: {} } },
@@ -77,7 +79,43 @@ export class HaDashboardDeviceListCardEditor extends LitElement {
                 .computeHelper=${(item: SchemaItem) => this.computeHelper(item)}
                 @value-changed=${this.handleValueChanged}
             ></ha-form>
+            <ha-dashboard-special-actions-editor
+                .hass=${this.hass}
+                .actions=${this.config.special_actions ?? []}
+                .devices=${this.listedDevices}
+                @value-changed=${this.handleSpecialActionsChanged}
+            ></ha-dashboard-special-actions-editor>
         `;
+    }
+
+    private listedDevicesCache?: { config: DeviceListCardConfig; devices: string[] };
+
+    /** Devices the card lists, offered for special functions. */
+    private get listedDevices(): string[] {
+        const { config, hass } = this;
+        if (!config || !hass) {
+            return [];
+        }
+        if (this.listedDevicesCache?.config === config) {
+            return this.listedDevicesCache.devices;
+        }
+        const devices = config.entities?.length
+            ? config.entities
+            : config.area
+              ? areaDevices(hass, config.area)
+              : [];
+        this.listedDevicesCache = { config, devices };
+        return devices;
+    }
+
+    private handleSpecialActionsChanged(event: CustomEvent<{ value: SpecialAction[] }>): void {
+        event.stopPropagation();
+        this.config = cleanConfig({
+            ...this.config,
+            type: this.config?.type ?? "custom:ha-dashboard-device-list-card",
+            special_actions: event.detail.value,
+        } as DeviceListCardConfig);
+        fireConfigChanged(this, this.config);
     }
 
     private handleValueChanged(event: CustomEvent<{ value: Record<string, unknown> }>): void {

@@ -35,11 +35,15 @@ type Action = () => void;
  * holding it for half a second runs `onHold`. The context menu (right click,
  * the menu key, Shift+F10) and Shift+Enter or Alt+Enter run `onHold` too, so
  * mouse and keyboard reach it, also on Mac and iPad keyboards without a menu key.
+ * The optional `onPress` hears when a pointer press starts (true) and when it
+ * ends, is cancelled or turns into a hold (false), e.g. to show its progress.
  */
 class TapHoldDirective extends Directive {
     private element?: HTMLElement;
     private onTap: Action = () => {};
     private onHold: Action = () => {};
+    private onPress?: (pressing: boolean) => void;
+    private pressing = false;
     private timer?: number;
     private held = false;
     private heldTimer?: number;
@@ -53,13 +57,17 @@ class TapHoldDirective extends Directive {
         }
     }
 
-    render(_onTap: Action, _onHold: Action) {
+    render(_onTap: Action, _onHold: Action, _onPress?: (pressing: boolean) => void) {
         return nothing;
     }
 
-    override update(part: ElementPart, [onTap, onHold]: [Action, Action]) {
+    override update(
+        part: ElementPart,
+        [onTap, onHold, onPress]: [Action, Action, ((pressing: boolean) => void)?],
+    ) {
         this.onTap = onTap;
         this.onHold = onHold;
+        this.onPress = onPress;
         if (!this.element) {
             this.element = part.element as HTMLElement;
             this.listen(this.element);
@@ -77,6 +85,7 @@ class TapHoldDirective extends Directive {
             this.held = false;
             this.startX = event.clientX;
             this.startY = event.clientY;
+            this.setPressing(true);
             this.timer = window.setTimeout(() => {
                 this.timer = undefined;
                 this.hold();
@@ -127,6 +136,7 @@ class TapHoldDirective extends Directive {
 
     private hold(): void {
         this.held = true;
+        this.setPressing(false);
         this.onHold();
     }
 
@@ -134,6 +144,14 @@ class TapHoldDirective extends Directive {
         if (this.timer !== undefined) {
             window.clearTimeout(this.timer);
             this.timer = undefined;
+        }
+        this.setPressing(false);
+    }
+
+    private setPressing(pressing: boolean): void {
+        if (this.pressing !== pressing) {
+            this.pressing = pressing;
+            this.onPress?.(pressing);
         }
     }
 }

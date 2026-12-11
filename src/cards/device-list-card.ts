@@ -7,6 +7,7 @@ import { t } from "../localize/localize";
 import { parseColumns, type Columns } from "../editor-helpers";
 import "./device-list";
 import "./device-list-card-editor";
+import type { SpecialAction } from "../special-actions";
 
 // Keys are Home Assistant config options, so they stay snake_case
 export interface DeviceListCardConfig {
@@ -15,6 +16,8 @@ export interface DeviceListCardConfig {
     name?: string;
     entities?: string[];
     columns?: Columns;
+    /** Special functions on hold, per device */
+    special_actions?: SpecialAction[];
 }
 
 /**
@@ -136,6 +139,7 @@ export class HaDashboardDeviceListCard extends LitElement {
                 .hass=${hass}
                 .entities=${this.devices}
                 .columns=${parseColumns(config.columns)}
+                .specialActions=${config.special_actions ?? []}
             ></ha-dashboard-device-list>
         </ha-card>`;
     }

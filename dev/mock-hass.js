@@ -437,14 +437,31 @@ export function mockHass(language = "en", onChange = () => {}, { dark = false } 
             }
             return result;
         },
-        async callService(domain, service, data) {
-            console.log("callService", domain, service, data);
+        async callService(domain, service, data = {}, target = {}) {
+            console.log("callService", domain, service, data, target);
+            const targets = [target.entity_id ?? data.entity_id].flat();
+            // Like Home Assistant: an unknown entity fails the call
+            const missing = targets.find((entityId) => !states[entityId]);
+            if (missing) {
+                throw new Error(`Entity ${missing} not found`);
+            }
             // Like Home Assistant: a new states object, older hass objects stay unchanged
             states = { ...states };
-            const targets = [data.entity_id].flat();
             for (const entityId of targets) {
                 const current = states[entityId];
-                if (domain === "light" && service === "turn_on") {
+                if (domain === "timer" && service === "start") {
+                    const [hours, minutes, seconds] = String(
+                        data.duration ?? current.attributes.duration,
+                    )
+                        .split(":")
+                        .map(Number);
+                    const milliseconds = ((hours * 60 + minutes) * 60 + seconds) * 1000;
+                    setState(entityId, "active", {
+                        finishes_at: new Date(Date.now() + milliseconds).toISOString(),
+                        remaining: data.duration ?? current.attributes.duration,
+                    });
+                    states[entityId].last_changed = new Date().toISOString();
+                } else if (domain === "light" && service === "turn_on") {
                     const attributes = current.attributes;
                     const modes = attributes.supported_color_modes ?? [];
                     const light = {

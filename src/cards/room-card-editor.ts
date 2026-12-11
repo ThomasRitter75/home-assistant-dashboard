@@ -11,6 +11,8 @@ import {
     type SchemaItem,
 } from "../editor-helpers";
 import type { RoomCardConfig } from "./room-card";
+import type { SpecialAction } from "../special-actions";
+import "./special-actions-editor";
 
 type SensorKey = "temperature" | "humidity" | "co2";
 
@@ -281,7 +283,51 @@ export class HaDashboardRoomCardEditor extends LitElement {
                 .computeHelper=${(item: SchemaItem) => this.computeHelper(item)}
                 @value-changed=${this.handleValueChanged}
             ></ha-form>
+            <ha-dashboard-special-actions-editor
+                .hass=${this.hass}
+                .actions=${this.config.special_actions ?? []}
+                .devices=${this.popupDevices}
+                @value-changed=${this.handleSpecialActionsChanged}
+            ></ha-dashboard-special-actions-editor>
         `;
+    }
+
+    private popupDevicesCache?: { config: RoomCardConfig; devices: string[] };
+
+    /** Devices the popup lists, offered for special functions. */
+    private get popupDevices(): string[] {
+        const { config, hass } = this;
+        if (!config || !hass) {
+            return [];
+        }
+        if (this.popupDevicesCache?.config === config) {
+            return this.popupDevicesCache.devices;
+        }
+        const lights = config.lights?.length
+            ? config.lights
+            : config.area
+              ? areaEntities(hass, config.area, "light")
+              : [];
+        const fan =
+            config.fan ?? (config.area ? areaEntities(hass, config.area, "fan")[0] : undefined);
+        const devices = [
+            ...new Set(
+                [config.primary_light, ...lights, fan, ...(config.popup_entities ?? [])].filter(
+                    (entityId): entityId is string => Boolean(entityId),
+                ),
+            ),
+        ];
+        this.popupDevicesCache = { config, devices };
+        return devices;
+    }
+
+    private handleSpecialActionsChanged(event: CustomEvent<{ value: SpecialAction[] }>): void {
+        event.stopPropagation();
+        this.config = cleanConfig({
+            ...this.config,
+            special_actions: event.detail.value,
+        } as RoomCardConfig);
+        fireConfigChanged(this, this.config);
     }
 
     private handleValueChanged(event: CustomEvent<{ value: Record<string, unknown> }>): void {
