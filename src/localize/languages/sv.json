@@ -71,7 +71,7 @@
     "editor.window": "Fönsterkontakt",
     "editor.auto_lights": "Tomt = alla lampor i området ({count})",
     "editor.auto_window": "Tomt = fönsterkontakt från termostaten (Better Thermostat)",
-    "editor.devices": "Lampor och fläktar",
+    "editor.devices": "Enheter",
     "editor.columns": "Kolumner",
     "editor.columns_auto": "Automatiskt",
     "editor.popup_columns": "Kolumner i enhetsfönstret",

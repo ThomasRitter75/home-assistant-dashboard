@@ -71,7 +71,7 @@
     "editor.window": "Ikkunakytkin",
     "editor.auto_lights": "Tyhjä = kaikki alueen valot ({count})",
     "editor.auto_window": "Tyhjä = termostaatin ikkunakytkin (Better Thermostat)",
-    "editor.devices": "Valot ja tuulettimet",
+    "editor.devices": "Laitteet",
     "editor.columns": "Sarakkeet",
     "editor.columns_auto": "Automaattinen",
     "editor.popup_columns": "Sarakkeet laiteikkunassa",

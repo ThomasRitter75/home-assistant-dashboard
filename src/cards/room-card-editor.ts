@@ -1,7 +1,13 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
-import { areaEntities, findAreaClimate, findAreaEntity, findAreaSensor } from "../areas";
+import {
+    areaEntities,
+    findAreaClimate,
+    findAreaEntity,
+    findAreaSensor,
+    onOffDomains,
+} from "../areas";
 import { t, type TranslationKey } from "../localize/localize";
 import {
     cleanConfig,
@@ -31,22 +37,11 @@ interface EntityKind {
     domain: string | string[];
     deviceClass?: string[];
     multiple?: boolean;
+    /** Offers hidden entities and those with an entity category, too. */
+    everything?: boolean;
 }
 
 const windowClasses = ["window", "door", "opening"];
-// Everything that turns on and off with its own turn_on and turn_off services
-// (for an automation that means enabled or disabled). Lights and fans added
-// here get their full controls in the popup
-const popupDomains = [
-    "switch",
-    "input_boolean",
-    "light",
-    "fan",
-    "automation",
-    "siren",
-    "humidifier",
-    "remote",
-];
 
 const entityFields: Record<string, EntityKind> = {
     temperature: { domain: "sensor", deviceClass: ["temperature"] },
@@ -57,7 +52,7 @@ const entityFields: Record<string, EntityKind> = {
     primary_light: { domain: "light" },
     fan: { domain: "fan" },
     window: { domain: "binary_sensor", deviceClass: windowClasses },
-    popup_entities: { domain: popupDomains, multiple: true },
+    popup_entities: { domain: onOffDomains, multiple: true, everything: true },
 };
 
 /**
@@ -120,7 +115,9 @@ function areaChoices(
     const kind = entityFields[name];
     const domains = Array.isArray(kind.domain) ? kind.domain : [kind.domain];
     const inArea = domains
-        .flatMap((domain) => areaEntities(hass, area, domain))
+        .flatMap((domain) =>
+            areaEntities(hass, area, domain, { everything: kind.everything ?? false }),
+        )
         .filter((entityId) => {
             const entityState = hass.states[entityId];
             return (

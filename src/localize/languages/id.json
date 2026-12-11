@@ -71,7 +71,7 @@
     "editor.window": "Sensor jendela",
     "editor.auto_lights": "Kosong = semua lampu di area ini ({count})",
     "editor.auto_window": "Kosong = sensor jendela dari termostat (Better Thermostat)",
-    "editor.devices": "Lampu dan kipas",
+    "editor.devices": "Perangkat",
     "editor.columns": "Kolom",
     "editor.columns_auto": "Otomatis",
     "editor.popup_columns": "Kolom di jendela perangkat",

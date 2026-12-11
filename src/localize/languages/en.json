@@ -71,7 +71,7 @@
     "editor.window": "Window contact",
     "editor.auto_lights": "Empty = all lights in this area ({count})",
     "editor.auto_window": "Empty = window contact from the thermostat (Better Thermostat)",
-    "editor.devices": "Lights and fans",
+    "editor.devices": "Devices",
     "editor.columns": "Columns",
     "editor.columns_auto": "Automatic",
     "editor.popup_columns": "Columns in the device popup",

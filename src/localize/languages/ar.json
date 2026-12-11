@@ -71,7 +71,7 @@
     "editor.window": "مستشعر النافذة",
     "editor.auto_lights": "فارغ = كل أضواء هذه المنطقة ({count})",
     "editor.auto_window": "فارغ = مستشعر النافذة من منظم الحرارة (Better Thermostat)",
-    "editor.devices": "الأضواء والمراوح",
+    "editor.devices": "الأجهزة",
     "editor.columns": "الأعمدة",
     "editor.columns_auto": "تلقائي",
     "editor.popup_columns": "الأعمدة في نافذة الأجهزة",

@@ -2,6 +2,22 @@ import type { HomeAssistant } from "./ha-types";
 
 const unavailableStates = ["unavailable", "unknown"];
 
+/**
+ * Domains whose entities turn on and off with their own turn_on and turn_off
+ * services (for an automation that means enabled or disabled), so a device
+ * tile can switch them. Lights and fans get their full controls.
+ */
+export const onOffDomains = [
+    "light",
+    "fan",
+    "switch",
+    "input_boolean",
+    "automation",
+    "siren",
+    "humidifier",
+    "remote",
+];
+
 /** Area of an entity: its own assignment first, otherwise its device's area. */
 export function entityArea(hass: HomeAssistant, entityId: string): string | undefined {
     const entry = hass.entities?.[entityId];
@@ -17,10 +33,20 @@ export function entityArea(hass: HomeAssistant, entityId: string): string | unde
     return undefined;
 }
 
-/** Visible entities of an area, optionally filtered by domain. */
-export function areaEntities(hass: HomeAssistant, areaId: string, domain?: string): string[] {
+/**
+ * Entities of an area, optionally filtered by domain. Hidden entities and
+ * those with an entity category (config or diagnostic) are left out, as Home
+ * Assistant does for its own area views, unless `everything` is set: a user
+ * who picks entities by hand may well want a plug's config switch.
+ */
+export function areaEntities(
+    hass: HomeAssistant,
+    areaId: string,
+    domain?: string,
+    { everything = false }: { everything?: boolean } = {},
+): string[] {
     return Object.values(hass.entities ?? {})
-        .filter((entry) => !entry.hidden && !entry.entity_category)
+        .filter((entry) => everything || (!entry.hidden && !entry.entity_category))
         .map((entry) => entry.entity_id)
         .filter(
             (entityId) =>

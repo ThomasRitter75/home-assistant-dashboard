@@ -71,7 +71,7 @@
     "editor.window": "Прозоречен контакт",
     "editor.auto_lights": "Празно = всички лампи в тази зона ({count})",
     "editor.auto_window": "Празно = прозоречният контакт на термостата (Better Thermostat)",
-    "editor.devices": "Лампи и вентилатори",
+    "editor.devices": "Устройства",
     "editor.columns": "Колони",
     "editor.columns_auto": "Автоматично",
     "editor.popup_columns": "Колони в прозореца с устройства",

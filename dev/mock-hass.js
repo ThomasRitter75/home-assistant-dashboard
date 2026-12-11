@@ -345,6 +345,27 @@ export function mockHass(language = "en", onChange = () => {}, { dark = false } 
         { friendly_name: "Movie mode" },
         { area_id: "living_room" },
     );
+    // Switches the editors used to leave out: a plug channel that its
+    // integration files as a config entity, a switch the user hid, and a
+    // plug whose area comes from its device only
+    addEntity(
+        "switch.living_room_desk_plug",
+        "off",
+        { friendly_name: "Desk plug", device_class: "outlet" },
+        { area_id: "living_room", entity_category: "config" },
+    );
+    addEntity(
+        "switch.living_room_aquarium_pump",
+        "on",
+        { friendly_name: "Aquarium pump" },
+        { area_id: "living_room", hidden: true },
+    );
+    addEntity(
+        "switch.bedroom_heating_pad",
+        "off",
+        { friendly_name: "Heating pad", device_class: "outlet" },
+        { device_id: "device_bedroom" },
+    );
 
     // Timers for the header card: one in its last minute, two running, one
     // paused, one idle (not shown). Durations as Home Assistant writes them

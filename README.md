@@ -156,14 +156,14 @@ Controls appear only while a device is on, and only those it supports:
 
 What a light supports comes from Home Assistant, so a light without dimming shows only its name and state. With Adaptive Lighting (default settings), a change of brightness or colour here counts as a manual change: Adaptive Lighting leaves that light alone until it is switched off or reset.
 
-Add it with **Home: Device list** and pick an area. To show only some devices, choose them under **Lights and fans**.
+Add it with **Home: Device list** and pick an area. To show only some devices, or to add smart plugs, helpers or automations, choose them under **Devices**. Those other devices get a group of their own, and **All off** leaves them alone.
 
-| Option     | Type               | Default                                                      | Description                           |
-| ---------- | ------------------ | ------------------------------------------------------------ | ------------------------------------- |
-| `area`     | area ID            | none; pre-filled with the first area that has lights or fans | Area whose lights and fans are listed |
-| `name`     | string             | area name                                                    | Heading                               |
-| `entities` | list of entity IDs | all lights and fans in the area, lights first                | Lights and fans to show instead       |
-| `columns`  | `1`, `2` or `3`    | automatic (as many as fit)                                   | Number of columns                     |
+| Option     | Type               | Default                                                      | Description                                              |
+| ---------- | ------------------ | ------------------------------------------------------------ | -------------------------------------------------------- |
+| `area`     | area ID            | none; pre-filled with the first area that has lights or fans | Area whose lights and fans are listed                    |
+| `name`     | string             | area name                                                    | Heading                                                  |
+| `entities` | list of entity IDs | all lights and fans in the area, lights first                | Devices to show instead (anything that turns on and off) |
+| `columns`  | `1`, `2` or `3`    | automatic (as many as fit)                                   | Number of columns                                        |
 
 ```yaml
 type: custom:ha-dashboard-device-list-card
