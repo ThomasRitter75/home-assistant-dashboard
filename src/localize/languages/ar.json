@@ -189,5 +189,5 @@
     "header_card.timer_paused_label": "{name}، متوقف مؤقتًا، متبقٍ {time}",
     "header_card.timer_paused": "متوقف مؤقتًا",
     "editor.timers": "المؤقتات",
-    "editor.timers_hint": "تظهر فقط أثناء تشغيلها أو إيقافها مؤقتًا"
+    "editor.timers_hint": "المؤقتات ومستشعرات الأجهزة التي لها وقت انتهاء أو وقت متبقٍ. تظهر فقط أثناء تشغيلها أو إيقافها مؤقتًا"
 }

@@ -174,5 +174,5 @@
     "header_card.timer_paused_label": "{name}，已暂停，剩余 {time}",
     "header_card.timer_paused": "已暂停",
     "editor.timers": "计时器",
-    "editor.timers_hint": "仅在运行或暂停时显示"
+    "editor.timers_hint": "计时器，以及带有结束时间或剩余时间的设备传感器。仅在运行或暂停时显示"
 }

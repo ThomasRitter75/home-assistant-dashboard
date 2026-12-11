@@ -180,5 +180,5 @@
     "header_card.timer_paused_label": "{name}, en pause, encore {time}",
     "header_card.timer_paused": "en pause",
     "editor.timers": "Minuteurs",
-    "editor.timers_hint": "Affichés uniquement pendant qu’ils tournent ou sont en pause"
+    "editor.timers_hint": "Minuteurs et capteurs d’appareils avec une heure de fin ou un temps restant. Affichés uniquement pendant qu’ils tournent ou sont en pause"
 }

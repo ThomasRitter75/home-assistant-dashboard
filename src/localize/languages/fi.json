@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, keskeytetty, {time} jäljellä",
     "header_card.timer_paused": "keskeytetty",
     "editor.timers": "Ajastimet",
-    "editor.timers_hint": "Näytetään vain, kun ne ovat käynnissä tai keskeytettyinä"
+    "editor.timers_hint": "Ajastimet sekä laitteiden anturit, joilla on päättymisaika tai jäljellä oleva aika. Näytetään vain, kun ne ovat käynnissä tai keskeytettyinä"
 }

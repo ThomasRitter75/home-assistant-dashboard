@@ -23,6 +23,8 @@ export interface HassDeviceRegistryEntry {
     id: string;
     area_id?: string | null;
     name?: string | null;
+    /** Name the user gave the device; wins over `name` */
+    name_by_user?: string | null;
 }
 
 export interface HassAreaRegistryEntry {

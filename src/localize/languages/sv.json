@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, pausad, {time} kvar",
     "header_card.timer_paused": "pausad",
     "editor.timers": "Timers",
-    "editor.timers_hint": "Visas bara medan de går eller är pausade"
+    "editor.timers_hint": "Timrar och apparatsensorer med sluttid eller återstående tid. Visas bara medan de går eller är pausade"
 }

@@ -180,5 +180,5 @@
     "header_card.timer_paused_label": "{name}, pausado, faltam {time}",
     "header_card.timer_paused": "pausado",
     "editor.timers": "Timers",
-    "editor.timers_hint": "Aparecem só enquanto estão rodando ou pausados"
+    "editor.timers_hint": "Timers e sensores de aparelhos com horário de término ou tempo restante. Aparecem só enquanto estão rodando ou pausados"
 }

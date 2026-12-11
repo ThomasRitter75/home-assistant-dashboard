@@ -180,5 +180,5 @@
     "header_card.timer_paused_label": "{name}, in pausa, mancano {time}",
     "header_card.timer_paused": "in pausa",
     "editor.timers": "Timer",
-    "editor.timers_hint": "Mostrati solo mentre sono attivi o in pausa"
+    "editor.timers_hint": "Timer e sensori di dispositivi con ora di fine o tempo rimanente. Mostrati solo mentre sono attivi o in pausa"
 }

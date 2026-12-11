@@ -174,5 +174,5 @@
     "header_card.timer_paused_label": "{name}, dijeda, sisa {time}",
     "header_card.timer_paused": "dijeda",
     "editor.timers": "Timer",
-    "editor.timers_hint": "Hanya tampil saat berjalan atau dijeda"
+    "editor.timers_hint": "Timer dan sensor perangkat dengan waktu selesai atau sisa waktu. Hanya tampil saat berjalan atau dijeda"
 }

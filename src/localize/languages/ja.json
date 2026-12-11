@@ -174,5 +174,5 @@
     "header_card.timer_paused_label": "{name}、一時停止中、残り {time}",
     "header_card.timer_paused": "一時停止中",
     "editor.timers": "タイマー",
-    "editor.timers_hint": "動作中または一時停止中のときだけ表示されます"
+    "editor.timers_hint": "タイマーと、終了時刻または残り時間を持つ機器のセンサー。動作中または一時停止中のときだけ表示されます"
 }

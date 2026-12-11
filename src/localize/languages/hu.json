@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, szüneteltetve, még {time}",
     "header_card.timer_paused": "szüneteltetve",
     "editor.timers": "Időzítők",
-    "editor.timers_hint": "Csak akkor látszanak, ha futnak vagy szüneteltetve vannak"
+    "editor.timers_hint": "Időzítők és eszközszenzorok befejezési vagy hátralévő idővel. Csak akkor látszanak, ha futnak vagy szüneteltetve vannak"
 }

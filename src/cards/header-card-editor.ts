@@ -41,7 +41,17 @@ export class HaDashboardHeaderCardEditor extends LitElement {
             { name: "show_clock", selector: { boolean: {} } },
             {
                 name: "timers",
-                selector: { entity: { multiple: true, filter: { domain: "timer" } } },
+                selector: {
+                    entity: {
+                        multiple: true,
+                        // Timers, and device sensors with an end time or a time left
+                        filter: [
+                            { domain: "timer" },
+                            { domain: "sensor", device_class: "timestamp" },
+                            { domain: "sensor", device_class: "duration" },
+                        ],
+                    },
+                },
             },
             {
                 name: "chips",

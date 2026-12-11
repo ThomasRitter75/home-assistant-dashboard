@@ -1,4 +1,5 @@
-// Running and paused timers (timer.* entities) for the header card
+// Running and paused timers (timer.* entities) and the remaining time of
+// devices (sensors with an end time or a time left) for the header card
 
 import type { HassEntityState, HomeAssistant } from "./ha-types";
 
@@ -11,8 +12,67 @@ export interface TimerChip {
     paused: boolean;
     /** Milliseconds left; for a running timer as of `now` */
     remaining: number;
-    /** Milliseconds the timer was started with */
-    duration: number;
+    /**
+     * Milliseconds the timer was started with; undefined for a device
+     * sensor, which knows when it ends but not when it started
+     */
+    duration?: number;
+}
+
+/** Milliseconds per unit of a duration sensor, as Home Assistant names them. */
+const durationUnits: Record<string, number> = {
+    ms: 1,
+    s: 1000,
+    min: 60 * 1000,
+    h: 60 * 60 * 1000,
+    d: 24 * 60 * 60 * 1000,
+};
+
+/** True for the sensors the header card can count down. */
+export function isCountdownSensor(entity: HassEntityState): boolean {
+    const deviceClass = entity.attributes.device_class;
+    return (
+        entity.entity_id.startsWith("sensor.") &&
+        (deviceClass === "timestamp" || deviceClass === "duration")
+    );
+}
+
+/**
+ * Milliseconds left on a device sensor as of `now`, or undefined if
+ * nothing runs. A timestamp sensor holds the time the program ends. A
+ * duration sensor holds the time left when it last changed, which is
+ * counted down from there.
+ */
+export function sensorRemaining(entity: HassEntityState, now: number): number | undefined {
+    let end = Number.NaN;
+    if (entity.attributes.device_class === "timestamp") {
+        end = Date.parse(entity.state);
+    } else {
+        const factor = durationUnits[entity.attributes.unit_of_measurement ?? "s"];
+        const value = entity.state.trim() === "" ? Number.NaN : Number(entity.state);
+        end = factor === undefined ? Number.NaN : Date.parse(entity.last_changed) + value * factor;
+    }
+    // Unknown, unavailable, a time in the past or no time left: not running
+    return Number.isNaN(end) || end <= now ? undefined : end - now;
+}
+
+/**
+ * The friendly name, or the name of the entity's device if the friendly
+ * name starts with it: "Washer-dryer" rather than "Washer-dryer Remaining
+ * time", which is what a chip with a countdown needs.
+ */
+export function timerName(hass: HomeAssistant, entity: HassEntityState): string {
+    const name: string = entity.attributes.friendly_name || entity.entity_id;
+    const deviceId = hass.entities?.[entity.entity_id]?.device_id;
+    const device = deviceId ? hass.devices?.[deviceId] : undefined;
+    const deviceName = device?.name_by_user || device?.name;
+    // The device name as a whole word: "Washer" is not the start of "Washer-dryer"
+    const rest = deviceName ? name.slice(deviceName.length) : "";
+    return deviceName &&
+        name.toLowerCase().startsWith(deviceName.toLowerCase()) &&
+        (rest === "" || /^\s/.test(rest))
+        ? deviceName
+        : name;
 }
 
 /**
@@ -55,14 +115,26 @@ export function timerRemaining(entity: HassEntityState, now: number): number | u
 }
 
 /**
- * The configured timers that are running or paused: running ones first,
- * the one that ends next at the front, then paused ones in config order.
+ * The configured timers that are running or paused and the device sensors
+ * with time left: running ones first, the one that ends next at the front,
+ * then paused ones in config order.
  */
 export function timerChips(hass: HomeAssistant, entityIds: string[], now: number): TimerChip[] {
     const chips: TimerChip[] = [];
     for (const entityId of new Set(entityIds)) {
         const entity = hass.states[entityId];
-        if (!entity || (entity.state !== "active" && entity.state !== "paused")) {
+        if (entity && isCountdownSensor(entity)) {
+            const remaining = sensorRemaining(entity, now);
+            if (remaining !== undefined) {
+                chips.push({ entityId, name: timerName(hass, entity), paused: false, remaining });
+            }
+            continue;
+        }
+        if (
+            !entity ||
+            !entityId.startsWith("timer.") ||
+            (entity.state !== "active" && entity.state !== "paused")
+        ) {
             continue;
         }
         const remaining = timerRemaining(entity, now);
@@ -71,7 +143,7 @@ export function timerChips(hass: HomeAssistant, entityIds: string[], now: number
         }
         chips.push({
             entityId,
-            name: entity.attributes.friendly_name || entityId,
+            name: timerName(hass, entity),
             paused: entity.state === "paused",
             remaining,
             duration: parseDuration(entity.attributes.duration) ?? remaining,

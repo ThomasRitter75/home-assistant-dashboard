@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, रुका हुआ, {time} बाकी",
     "header_card.timer_paused": "रुका हुआ",
     "editor.timers": "टाइमर",
-    "editor.timers_hint": "केवल चलते या रुके होने पर दिखते हैं"
+    "editor.timers_hint": "टाइमर और ऐसे डिवाइस सेंसर जिनमें खत्म होने का समय या बचा हुआ समय हो। केवल चलते या रुके होने पर दिखते हैं"
 }
