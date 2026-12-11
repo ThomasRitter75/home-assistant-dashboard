@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "{count} कमरे में हीटिंग चालू",
     "header_card.heating_rooms_other": "{count} कमरों में हीटिंग चालू",
     "header_card.co2_rooms_one": "{count} कमरे में CO₂ अधिक",
-    "header_card.co2_rooms_other": "{count} कमरों में CO₂ अधिक"
+    "header_card.co2_rooms_other": "{count} कमरों में CO₂ अधिक",
+    "header_card.timers": "टाइमर",
+    "header_card.timer_label": "{name}, {time} बाकी",
+    "header_card.timer_paused_label": "{name}, रुका हुआ, {time} बाकी",
+    "header_card.timer_paused": "रुका हुआ",
+    "editor.timers": "टाइमर",
+    "editor.timers_hint": "केवल चलते या रुके होने पर दिखते हैं"
 }

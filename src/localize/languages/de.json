@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Heizung aktiv in {count} Raum",
     "header_card.heating_rooms_other": "Heizung aktiv in {count} Räumen",
     "header_card.co2_rooms_one": "CO₂ erhöht in {count} Raum",
-    "header_card.co2_rooms_other": "CO₂ erhöht in {count} Räumen"
+    "header_card.co2_rooms_other": "CO₂ erhöht in {count} Räumen",
+    "header_card.timers": "Timer",
+    "header_card.timer_label": "{name}, noch {time}",
+    "header_card.timer_paused_label": "{name}, pausiert, noch {time}",
+    "header_card.timer_paused": "pausiert",
+    "editor.timers": "Timer",
+    "editor.timers_hint": "Erscheinen nur, solange sie laufen oder pausiert sind"
 }

@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "{count} odada ısıtma açık",
     "header_card.heating_rooms_other": "{count} odada ısıtma açık",
     "header_card.co2_rooms_one": "{count} odada CO₂ yüksek",
-    "header_card.co2_rooms_other": "{count} odada CO₂ yüksek"
+    "header_card.co2_rooms_other": "{count} odada CO₂ yüksek",
+    "header_card.timers": "Zamanlayıcılar",
+    "header_card.timer_label": "{name}, {time} kaldı",
+    "header_card.timer_paused_label": "{name}, duraklatıldı, {time} kaldı",
+    "header_card.timer_paused": "duraklatıldı",
+    "editor.timers": "Zamanlayıcılar",
+    "editor.timers_hint": "Yalnızca çalışırken veya duraklatılmışken gösterilir"
 }

@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Θέρμανση σε {count} δωμάτιο",
     "header_card.heating_rooms_other": "Θέρμανση σε {count} δωμάτια",
     "header_card.co2_rooms_one": "Αυξημένο CO₂ σε {count} δωμάτιο",
-    "header_card.co2_rooms_other": "Αυξημένο CO₂ σε {count} δωμάτια"
+    "header_card.co2_rooms_other": "Αυξημένο CO₂ σε {count} δωμάτια",
+    "header_card.timers": "Χρονόμετρα",
+    "header_card.timer_label": "{name}, απομένουν {time}",
+    "header_card.timer_paused_label": "{name}, σε παύση, απομένουν {time}",
+    "header_card.timer_paused": "σε παύση",
+    "editor.timers": "Χρονόμετρα",
+    "editor.timers_hint": "Εμφανίζονται μόνο όσο τρέχουν ή είναι σε παύση"
 }

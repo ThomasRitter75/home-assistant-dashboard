@@ -149,5 +149,11 @@
     "editor.exclude_areas": "이 영역 무시",
     "header_card.lights_on_other": "조명 {count}개 켜짐",
     "header_card.heating_rooms_other": "방 {count}개 난방 중",
-    "header_card.co2_rooms_other": "방 {count}개 CO₂ 높음"
+    "header_card.co2_rooms_other": "방 {count}개 CO₂ 높음",
+    "header_card.timers": "타이머",
+    "header_card.timer_label": "{name}, {time} 남음",
+    "header_card.timer_paused_label": "{name}, 일시 정지됨, {time} 남음",
+    "header_card.timer_paused": "일시 정지됨",
+    "editor.timers": "타이머",
+    "editor.timers_hint": "실행 중이거나 일시 정지된 동안에만 표시됩니다"
 }

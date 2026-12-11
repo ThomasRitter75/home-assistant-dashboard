@@ -164,5 +164,11 @@
     "header_card.co2_rooms_two": "CO₂ مرتفع في غرفتين",
     "header_card.co2_rooms_few": "CO₂ مرتفع في {count} غرف",
     "header_card.co2_rooms_many": "CO₂ مرتفع في {count} غرفة",
-    "header_card.co2_rooms_other": "CO₂ مرتفع في {count} غرفة"
+    "header_card.co2_rooms_other": "CO₂ مرتفع في {count} غرفة",
+    "header_card.timers": "المؤقتات",
+    "header_card.timer_label": "{name}، متبقٍ {time}",
+    "header_card.timer_paused_label": "{name}، متوقف مؤقتًا، متبقٍ {time}",
+    "header_card.timer_paused": "متوقف مؤقتًا",
+    "editor.timers": "المؤقتات",
+    "editor.timers_hint": "تظهر فقط أثناء تشغيلها أو إيقافها مؤقتًا"
 }

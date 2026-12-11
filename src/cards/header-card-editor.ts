@@ -40,6 +40,10 @@ export class HaDashboardHeaderCardEditor extends LitElement {
             { name: "show_date", selector: { boolean: {} } },
             { name: "show_clock", selector: { boolean: {} } },
             {
+                name: "timers",
+                selector: { entity: { multiple: true, filter: { domain: "timer" } } },
+            },
+            {
                 name: "chips",
                 selector: {
                     select: {
@@ -76,6 +80,9 @@ export class HaDashboardHeaderCardEditor extends LitElement {
     // The default is shown as a hint, not as a value: a filled-in default
     // would come back while the field is being cleared
     private computeHelper(item: SchemaItem): string | undefined {
+        if (item.name === "timers") {
+            return t(this.hass, "editor.timers_hint");
+        }
         return item.name === "co2_threshold"
             ? t(this.hass, "editor.auto", { entity: `${co2WarnLevel} ppm` })
             : undefined;

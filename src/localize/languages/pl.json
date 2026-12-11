@@ -158,5 +158,11 @@
     "header_card.co2_rooms_one": "Podwyższone CO₂ w {count} pomieszczeniu",
     "header_card.co2_rooms_few": "Podwyższone CO₂ w {count} pomieszczeniach",
     "header_card.co2_rooms_many": "Podwyższone CO₂ w {count} pomieszczeniach",
-    "header_card.co2_rooms_other": "Podwyższone CO₂ w {count} pomieszczeniach"
+    "header_card.co2_rooms_other": "Podwyższone CO₂ w {count} pomieszczeniach",
+    "header_card.timers": "Minutniki",
+    "header_card.timer_label": "{name}, zostało {time}",
+    "header_card.timer_paused_label": "{name}, wstrzymany, zostało {time}",
+    "header_card.timer_paused": "wstrzymany",
+    "editor.timers": "Minutniki",
+    "editor.timers_hint": "Widoczne tylko, gdy odliczają lub są wstrzymane"
 }

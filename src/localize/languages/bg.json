@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Отопление в {count} стая",
     "header_card.heating_rooms_other": "Отопление в {count} стаи",
     "header_card.co2_rooms_one": "Повишен CO₂ в {count} стая",
-    "header_card.co2_rooms_other": "Повишен CO₂ в {count} стаи"
+    "header_card.co2_rooms_other": "Повишен CO₂ в {count} стаи",
+    "header_card.timers": "Таймери",
+    "header_card.timer_label": "{name}, остават {time}",
+    "header_card.timer_paused_label": "{name}, на пауза, остават {time}",
+    "header_card.timer_paused": "на пауза",
+    "editor.timers": "Таймери",
+    "editor.timers_hint": "Показват се само докато вървят или са на пауза"
 }

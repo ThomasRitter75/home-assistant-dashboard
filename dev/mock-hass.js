@@ -344,6 +344,36 @@ export function mockHass(language = "en", onChange = () => {}, { dark = false } 
         { area_id: "living_room" },
     );
 
+    // Timers for the header card: one in its last minute, two running, one
+    // paused, one idle (not shown). Durations as Home Assistant writes them
+    const minute = 60 * 1000;
+    function addTimer(entityId, name, duration, left, state = "active") {
+        const start = Date.now() - (duration - left);
+        const clock = (ms) => {
+            const seconds = Math.round(ms / 1000);
+            const pad = (value) => String(value).padStart(2, "0");
+            return `${Math.floor(seconds / 3600)}:${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+        };
+        states[entityId] = {
+            ...entityState(entityId, state, {
+                friendly_name: name,
+                duration: clock(duration),
+                remaining: clock(state === "active" ? duration : left),
+                ...(state === "active" && {
+                    finishes_at: new Date(start + duration).toISOString(),
+                }),
+                editable: true,
+            }),
+            last_changed: new Date(state === "active" ? start : Date.now()).toISOString(),
+        };
+        entities[entityId] = { entity_id: entityId };
+    }
+    addTimer("timer.tea", "Tea", 4 * minute, 48 * 1000);
+    addTimer("timer.pasta", "Pasta", 9 * minute, 6 * minute + 12 * 1000);
+    addTimer("timer.airing", "Air the bedroom", 15 * minute, 11 * minute + 5 * 1000, "paused");
+    addTimer("timer.laundry", "Hang up the laundry", 60 * minute, 38 * minute + 20 * 1000);
+    addTimer("timer.oven", "Oven", 20 * minute, 20 * minute, "idle");
+
     // Area without sensors: the card picker must not suggest it
     areas.hallway = { area_id: "hallway", name: "Hallway" };
 

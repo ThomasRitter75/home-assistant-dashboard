@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Încălzire activă în {count} de camere",
     "header_card.co2_rooms_one": "CO₂ ridicat în {count} cameră",
     "header_card.co2_rooms_few": "CO₂ ridicat în {count} camere",
-    "header_card.co2_rooms_other": "CO₂ ridicat în {count} de camere"
+    "header_card.co2_rooms_other": "CO₂ ridicat în {count} de camere",
+    "header_card.timers": "Temporizatoare",
+    "header_card.timer_label": "{name}, mai sunt {time}",
+    "header_card.timer_paused_label": "{name}, în pauză, mai sunt {time}",
+    "header_card.timer_paused": "în pauză",
+    "editor.timers": "Temporizatoare",
+    "editor.timers_hint": "Apar doar cât timp rulează sau sunt în pauză"
 }

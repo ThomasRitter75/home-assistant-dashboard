@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Varme tændt i {count} rum",
     "header_card.heating_rooms_other": "Varme tændt i {count} rum",
     "header_card.co2_rooms_one": "Høj CO₂ i {count} rum",
-    "header_card.co2_rooms_other": "Høj CO₂ i {count} rum"
+    "header_card.co2_rooms_other": "Høj CO₂ i {count} rum",
+    "header_card.timers": "Timere",
+    "header_card.timer_label": "{name}, {time} tilbage",
+    "header_card.timer_paused_label": "{name}, sat på pause, {time} tilbage",
+    "header_card.timer_paused": "på pause",
+    "editor.timers": "Timere",
+    "editor.timers_hint": "Vises kun, mens de kører eller er sat på pause"
 }

@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Riscaldamento attivo in {count} stanze",
     "header_card.co2_rooms_one": "CO₂ elevata in {count} stanza",
     "header_card.co2_rooms_many": "CO₂ elevata in {count} stanze",
-    "header_card.co2_rooms_other": "CO₂ elevata in {count} stanze"
+    "header_card.co2_rooms_other": "CO₂ elevata in {count} stanze",
+    "header_card.timers": "Timer",
+    "header_card.timer_label": "{name}, mancano {time}",
+    "header_card.timer_paused_label": "{name}, in pausa, mancano {time}",
+    "header_card.timer_paused": "in pausa",
+    "editor.timers": "Timer",
+    "editor.timers_hint": "Mostrati solo mentre sono attivi o in pausa"
 }

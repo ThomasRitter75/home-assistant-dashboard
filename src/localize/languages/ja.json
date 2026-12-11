@@ -149,5 +149,11 @@
     "editor.exclude_areas": "これらのエリアを無視",
     "header_card.lights_on_other": "照明 {count} 台オン",
     "header_card.heating_rooms_other": "{count} 部屋で暖房中",
-    "header_card.co2_rooms_other": "{count} 部屋で CO₂ 高め"
+    "header_card.co2_rooms_other": "{count} 部屋で CO₂ 高め",
+    "header_card.timers": "タイマー",
+    "header_card.timer_label": "{name}、残り {time}",
+    "header_card.timer_paused_label": "{name}、一時停止中、残り {time}",
+    "header_card.timer_paused": "一時停止中",
+    "editor.timers": "タイマー",
+    "editor.timers_hint": "動作中または一時停止中のときだけ表示されます"
 }

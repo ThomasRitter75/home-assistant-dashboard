@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Chauffage actif dans {count} pièces",
     "header_card.co2_rooms_one": "CO₂ élevé dans {count} pièce",
     "header_card.co2_rooms_many": "CO₂ élevé dans {count} pièces",
-    "header_card.co2_rooms_other": "CO₂ élevé dans {count} pièces"
+    "header_card.co2_rooms_other": "CO₂ élevé dans {count} pièces",
+    "header_card.timers": "Minuteurs",
+    "header_card.timer_label": "{name}, encore {time}",
+    "header_card.timer_paused_label": "{name}, en pause, encore {time}",
+    "header_card.timer_paused": "en pause",
+    "editor.timers": "Minuteurs",
+    "editor.timers_hint": "Affichés uniquement pendant qu’ils tournent ou sont en pause"
 }

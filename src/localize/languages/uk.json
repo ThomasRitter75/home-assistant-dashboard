@@ -158,5 +158,11 @@
     "header_card.co2_rooms_one": "Підвищений CO₂ у {count} кімнаті",
     "header_card.co2_rooms_few": "Підвищений CO₂ у {count} кімнатах",
     "header_card.co2_rooms_many": "Підвищений CO₂ у {count} кімнатах",
-    "header_card.co2_rooms_other": "Підвищений CO₂ у {count} кімнатах"
+    "header_card.co2_rooms_other": "Підвищений CO₂ у {count} кімнатах",
+    "header_card.timers": "Таймери",
+    "header_card.timer_label": "{name}, залишилося {time}",
+    "header_card.timer_paused_label": "{name}, на паузі, залишилося {time}",
+    "header_card.timer_paused": "на паузі",
+    "editor.timers": "Таймери",
+    "editor.timers_hint": "Показуються, лише поки йдуть або стоять на паузі"
 }

@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Aquecimento ativo em {count} cômodos",
     "header_card.co2_rooms_one": "CO₂ elevado em {count} cômodo",
     "header_card.co2_rooms_many": "CO₂ elevado em {count} cômodos",
-    "header_card.co2_rooms_other": "CO₂ elevado em {count} cômodos"
+    "header_card.co2_rooms_other": "CO₂ elevado em {count} cômodos",
+    "header_card.timers": "Timers",
+    "header_card.timer_label": "{name}, faltam {time}",
+    "header_card.timer_paused_label": "{name}, pausado, faltam {time}",
+    "header_card.timer_paused": "pausado",
+    "editor.timers": "Timers",
+    "editor.timers_hint": "Aparecem só enquanto estão rodando ou pausados"
 }

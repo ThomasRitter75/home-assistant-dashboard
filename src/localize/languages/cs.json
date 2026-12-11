@@ -158,5 +158,11 @@
     "header_card.co2_rooms_one": "Zvýšené CO₂ v {count} místnosti",
     "header_card.co2_rooms_few": "Zvýšené CO₂ v {count} místnostech",
     "header_card.co2_rooms_many": "Zvýšené CO₂ v {count} místnostech",
-    "header_card.co2_rooms_other": "Zvýšené CO₂ v {count} místnostech"
+    "header_card.co2_rooms_other": "Zvýšené CO₂ v {count} místnostech",
+    "header_card.timers": "Časovače",
+    "header_card.timer_label": "{name}, zbývá {time}",
+    "header_card.timer_paused_label": "{name}, pozastaveno, zbývá {time}",
+    "header_card.timer_paused": "pozastaveno",
+    "editor.timers": "Časovače",
+    "editor.timers_hint": "Zobrazí se jen, když běží nebo jsou pozastavené"
 }

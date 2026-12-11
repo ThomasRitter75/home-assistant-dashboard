@@ -65,6 +65,10 @@ export const tokens = css`
         --hd-humid-text: #1d4fa8;
         --hd-in-range-bg: #dff3ec;
         --hd-in-range-text: #13694f;
+        /* Timers in the header: time left, the empty ring, paused */
+        --hd-timer: #2f6fd6;
+        --hd-timer-track: #e2e5ea;
+        --hd-timer-paused: #a9afb8;
         --hd-font: "HD Inter", system-ui, sans-serif;
         --hd-font-num: "HD Space Grotesk", "HD Inter", system-ui, sans-serif;
     }
@@ -113,6 +117,9 @@ export const tokens = css`
         --hd-humid-text: #8db4f5;
         --hd-in-range-bg: #15342b;
         --hd-in-range-text: #6fd4b0;
+        --hd-timer: #6b9bf0;
+        --hd-timer-track: #3a3f49;
+        --hd-timer-paused: #6b7280;
     }
 `;
 

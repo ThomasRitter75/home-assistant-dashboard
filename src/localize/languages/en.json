@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Heating in {count} room",
     "header_card.heating_rooms_other": "Heating in {count} rooms",
     "header_card.co2_rooms_one": "CO₂ elevated in {count} room",
-    "header_card.co2_rooms_other": "CO₂ elevated in {count} rooms"
+    "header_card.co2_rooms_other": "CO₂ elevated in {count} rooms",
+    "header_card.timers": "Timers",
+    "header_card.timer_label": "{name}, {time} left",
+    "header_card.timer_paused_label": "{name}, paused, {time} left",
+    "header_card.timer_paused": "paused",
+    "editor.timers": "Timers",
+    "editor.timers_hint": "Shown only while they run or are paused"
 }

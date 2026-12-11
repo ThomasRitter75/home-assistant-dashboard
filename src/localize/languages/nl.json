@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Verwarming aan in {count} ruimte",
     "header_card.heating_rooms_other": "Verwarming aan in {count} ruimtes",
     "header_card.co2_rooms_one": "CO₂ verhoogd in {count} ruimte",
-    "header_card.co2_rooms_other": "CO₂ verhoogd in {count} ruimtes"
+    "header_card.co2_rooms_other": "CO₂ verhoogd in {count} ruimtes",
+    "header_card.timers": "Timers",
+    "header_card.timer_label": "{name}, nog {time}",
+    "header_card.timer_paused_label": "{name}, gepauzeerd, nog {time}",
+    "header_card.timer_paused": "gepauzeerd",
+    "editor.timers": "Timers",
+    "editor.timers_hint": "Alleen zichtbaar zolang ze lopen of gepauzeerd zijn"
 }

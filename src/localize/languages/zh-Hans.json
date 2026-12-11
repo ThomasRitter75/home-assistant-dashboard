@@ -149,5 +149,11 @@
     "editor.exclude_areas": "忽略这些区域",
     "header_card.lights_on_other": "{count} 盏灯亮着",
     "header_card.heating_rooms_other": "{count} 个房间正在供暖",
-    "header_card.co2_rooms_other": "{count} 个房间 CO₂ 偏高"
+    "header_card.co2_rooms_other": "{count} 个房间 CO₂ 偏高",
+    "header_card.timers": "计时器",
+    "header_card.timer_label": "{name}，剩余 {time}",
+    "header_card.timer_paused_label": "{name}，已暂停，剩余 {time}",
+    "header_card.timer_paused": "已暂停",
+    "editor.timers": "计时器",
+    "editor.timers_hint": "仅在运行或暂停时显示"
 }

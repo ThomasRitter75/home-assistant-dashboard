@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Fűtés bekapcsolva {count} helyiségben",
     "header_card.heating_rooms_other": "Fűtés bekapcsolva {count} helyiségben",
     "header_card.co2_rooms_one": "Magas CO₂ {count} helyiségben",
-    "header_card.co2_rooms_other": "Magas CO₂ {count} helyiségben"
+    "header_card.co2_rooms_other": "Magas CO₂ {count} helyiségben",
+    "header_card.timers": "Időzítők",
+    "header_card.timer_label": "{name}, még {time}",
+    "header_card.timer_paused_label": "{name}, szüneteltetve, még {time}",
+    "header_card.timer_paused": "szüneteltetve",
+    "editor.timers": "Időzítők",
+    "editor.timers_hint": "Csak akkor látszanak, ha futnak vagy szüneteltetve vannak"
 }
