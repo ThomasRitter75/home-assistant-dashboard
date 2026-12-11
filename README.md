@@ -254,6 +254,8 @@ The top of your dashboard: date and time, a title and status chips for the whole
 
 On phones only the first chip is shown. A chip with nothing to report is not shown at all.
 
+- **Timers:** pick `timer` entities in the editor. While one runs or is paused, it appears below the header as a chip with its name, a countdown and a ring for the time left. The one that ends next comes first; paused timers come last, grey, with a pause sign. In its last minute a timer turns orange. A finished timer disappears. Tap a timer to open Home Assistant's dialog for it, where you can pause, cancel or finish it. On phones the timers form one row you can swipe.
+
 Add it with **Home: Header**. In a sections dashboard, make its section span the full width so the header runs across the page.
 
 | Option             | Type               | Default                  | Description                                                                     |
@@ -265,10 +267,14 @@ Add it with **Home: Header**. In a sections dashboard, make its section span the
 | `co2_threshold`    | number             | `900`                    | CO₂ in ppm above which a room counts as elevated. Values below 400 are ignored. |
 | `exclude_entities` | list of entity IDs | none                     | Entities to leave out, for example a light group                                |
 | `exclude_areas`    | list of area IDs   | none                     | Areas to leave out completely                                                   |
+| `timers`           | list of entity IDs | none                     | `timer` entities to show while they run or are paused                           |
 
 ```yaml
 type: custom:ha-dashboard-header-card
 chips: [co2, heating]
+timers:
+    - timer.kitchen
+    - timer.laundry
 ```
 
 ## Dark mode

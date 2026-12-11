@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Lämmitys päällä {count} huoneessa",
     "header_card.heating_rooms_other": "Lämmitys päällä {count} huoneessa",
     "header_card.co2_rooms_one": "CO₂ koholla {count} huoneessa",
-    "header_card.co2_rooms_other": "CO₂ koholla {count} huoneessa"
+    "header_card.co2_rooms_other": "CO₂ koholla {count} huoneessa",
+    "header_card.timers": "Ajastimet",
+    "header_card.timer_label": "{name}, {time} jäljellä",
+    "header_card.timer_paused_label": "{name}, keskeytetty, {time} jäljellä",
+    "header_card.timer_paused": "keskeytetty",
+    "editor.timers": "Ajastimet",
+    "editor.timers_hint": "Näytetään vain, kun ne ovat käynnissä tai keskeytettyinä"
 }

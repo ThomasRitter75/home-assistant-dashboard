@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Aquecimento ativo em {count} divisões",
     "header_card.co2_rooms_one": "CO₂ elevado em {count} divisão",
     "header_card.co2_rooms_many": "CO₂ elevado em {count} divisões",
-    "header_card.co2_rooms_other": "CO₂ elevado em {count} divisões"
+    "header_card.co2_rooms_other": "CO₂ elevado em {count} divisões",
+    "header_card.timers": "Temporizadores",
+    "header_card.timer_label": "{name}, faltam {time}",
+    "header_card.timer_paused_label": "{name}, em pausa, faltam {time}",
+    "header_card.timer_paused": "em pausa",
+    "editor.timers": "Temporizadores",
+    "editor.timers_hint": "Só aparecem enquanto estão a contar ou em pausa"
 }

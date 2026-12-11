@@ -1,7 +1,8 @@
-import { LitElement, css, html, nothing, type PropertyValues } from "lit";
+import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
-import { cardBase, tokens, applyTheme } from "../theme";
+import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
+import { openMoreInfo } from "../actions";
 import { formatLongDate, formatTime, t } from "../localize/localize";
 import { co2WarnLevel } from "../climate";
 import {
@@ -13,6 +14,13 @@ import {
     type StatusOptions,
     type StatusSources,
 } from "../home-status";
+import {
+    formatCountdown,
+    nextCountdownStep,
+    timerChips,
+    timerWarnSeconds,
+    type TimerChip,
+} from "../timers";
 import "./header-card-editor";
 
 export interface HeaderCardConfig {
@@ -29,6 +37,8 @@ export interface HeaderCardConfig {
     co2_threshold?: number;
     exclude_entities?: string[];
     exclude_areas?: string[];
+    /** timer.* entities, shown while they run or are paused */
+    timers?: string[];
 }
 
 const minute = 60 * 1000;
@@ -43,6 +53,8 @@ export class HaDashboardHeaderCard extends LitElement {
     @state() private config?: HeaderCardConfig;
     @state() private now = new Date();
     private clockTimer?: number;
+    private countdownTimer?: number;
+    private timers: TimerChip[] = [];
     private chips: StatusChip[] = [];
     private chipsKey = "";
     // Area lookups scan the whole registry, so they are cached until the
@@ -62,11 +74,12 @@ export class HaDashboardHeaderCard extends LitElement {
         super();
         // Bound once so the same function can be added and removed as listener
         this.handleVisibility = this.handleVisibility.bind(this);
+        enablePressedStates(this);
     }
 
     setConfig(config: HeaderCardConfig): void {
         // Home Assistant shows its error card for a thrown error
-        for (const key of ["chips", "exclude_entities", "exclude_areas"] as const) {
+        for (const key of ["chips", "exclude_entities", "exclude_areas", "timers"] as const) {
             if (config[key] !== undefined && !Array.isArray(config[key])) {
                 throw new Error(`${key} must be a list`);
             }
@@ -106,6 +119,7 @@ export class HaDashboardHeaderCard extends LitElement {
         super.disconnectedCallback();
         document.removeEventListener("visibilitychange", this.handleVisibility);
         window.clearTimeout(this.clockTimer);
+        window.clearTimeout(this.countdownTimer);
     }
 
     // Clock: one update per minute, just after the minute turns. The delay is
@@ -124,8 +138,10 @@ export class HaDashboardHeaderCard extends LitElement {
     private handleVisibility(): void {
         if (document.visibilityState === "hidden") {
             window.clearTimeout(this.clockTimer);
+            window.clearTimeout(this.countdownTimer);
         } else {
             this.tick();
+            this.requestUpdate();
         }
     }
 
@@ -188,6 +204,10 @@ export class HaDashboardHeaderCard extends LitElement {
      */
     protected override shouldUpdate(changed: PropertyValues): boolean {
         applyTheme(this, this.hass);
+        // The next second of the countdowns: requestUpdate() without a property
+        if (changed.size === 0) {
+            return true;
+        }
         if (changed.size !== 1 || !changed.has("hass")) {
             this.updateChips();
             return true;
@@ -203,6 +223,11 @@ export class HaDashboardHeaderCard extends LitElement {
             previous.locale !== hass.locale ||
             previous.language !== hass.language
         ) {
+            this.updateChips();
+            return true;
+        }
+        const timers = this.config?.timers ?? [];
+        if (timers.some((entityId) => previous.states[entityId] !== hass.states[entityId])) {
             this.updateChips();
             return true;
         }
@@ -233,35 +258,96 @@ export class HaDashboardHeaderCard extends LitElement {
         </p>`;
     }
 
+    // The next countdown step is planned after each render, from what it showed
+    protected override updated(): void {
+        window.clearTimeout(this.countdownTimer);
+        const step = nextCountdownStep(this.timers);
+        if (step !== undefined && document.visibilityState !== "hidden") {
+            // A little late rather than early, so the second has surely turned
+            this.countdownTimer = window.setTimeout(() => this.requestUpdate(), step + 20);
+        }
+    }
+
+    private renderTimers() {
+        const { hass, timers } = this;
+        if (!hass || timers.length === 0) {
+            return nothing;
+        }
+        return html`<ul class="timers" role="list" aria-label=${t(hass, "header_card.timers")}>
+            ${timers.map((timer) => {
+                const time = formatCountdown(timer.remaining);
+                const warn = !timer.paused && timer.remaining <= timerWarnSeconds * 1000;
+                const left = timer.duration > 0 ? Math.min(1, timer.remaining / timer.duration) : 0;
+                const label = t(
+                    hass,
+                    timer.paused ? "header_card.timer_paused_label" : "header_card.timer_label",
+                    { name: timer.name, time },
+                );
+                return html`<li>
+                    <button
+                        type="button"
+                        class="timer ${timer.paused ? "paused" : ""} ${warn ? "warn" : ""}"
+                        aria-label=${label}
+                        @click=${() => openMoreInfo(this, timer.entityId)}
+                    >
+                        <svg class="ring" viewBox="0 0 22 22" aria-hidden="true">
+                            <circle class="track" cx="11" cy="11" r="9"></circle>
+                            <circle
+                                class="left"
+                                cx="11"
+                                cy="11"
+                                r="9"
+                                pathLength="100"
+                                stroke-dasharray="${(left * 100).toFixed(1)} 100"
+                            ></circle>
+                            ${timer.paused ? svg`<path class="pause" d="M9 8v6M13 8v6"></path>` : nothing}
+                        </svg>
+                        <span class="timer-name">${timer.name}</span>
+                        <span class="countdown">${time}</span>
+                        ${
+                            timer.paused
+                                ? html`<span class="timer-state"
+                                      >${t(hass, "header_card.timer_paused")}</span
+                                  >`
+                                : nothing
+                        }
+                    </button>
+                </li>`;
+            })}
+        </ul>`;
+    }
+
     protected override render() {
         const { config, hass } = this;
         if (!config || !hass) {
             return nothing;
         }
+        this.timers = timerChips(hass, config.timers ?? [], Date.now());
         const title = config.title || t(hass, "header_card.title");
         return html`<header>
-            <div class="heading">
-                ${this.renderDate()}
-                <h2 class="title">${title}</h2>
-            </div>
-            ${
-                this.chips.length > 0
-                    ? html`<ul
-                          class="chips"
-                          role="list"
-                          aria-label=${t(hass, "header_card.status")}
-                      >
-                          ${this.chips.map(
-                              (chip) =>
-                                  html`<li class="chip ${chip.kind}" title=${chip.label}>
-                                      <span class="dot" aria-hidden="true"></span
-                                      ><span class="label">${chip.label}</span>
-                                  </li>`,
-                          )}
-                      </ul>`
-                    : nothing
-            }
-        </header>`;
+                <div class="heading">
+                    ${this.renderDate()}
+                    <h2 class="title">${title}</h2>
+                </div>
+                ${
+                    this.chips.length > 0
+                        ? html`<ul
+                              class="chips"
+                              role="list"
+                              aria-label=${t(hass, "header_card.status")}
+                          >
+                              ${this.chips.map(
+                                  (chip) =>
+                                      html`<li class="chip ${chip.kind}" title=${chip.label}>
+                                          <span class="dot" aria-hidden="true"></span
+                                          ><span class="label">${chip.label}</span>
+                                      </li>`,
+                              )}
+                          </ul>`
+                        : nothing
+                }
+            </header>
+            ${this.renderTimers()}`;
     }
 
     static override styles = [
@@ -345,6 +431,102 @@ export class HaDashboardHeaderCard extends LitElement {
                 background: var(--hd-light-on);
             }
 
+            /* Timers: chips like the status chips, below the header */
+            .timers {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin: 16px 0 0;
+                padding: 0;
+                list-style: none;
+            }
+            .timers li {
+                display: flex;
+                min-width: 0;
+            }
+            .timer {
+                display: inline-flex;
+                align-items: center;
+                gap: 10px;
+                min-width: 0;
+                min-height: 44px;
+                box-sizing: border-box;
+                padding: 8px 16px 8px 10px;
+                border-radius: 999px;
+                background: var(--hd-card);
+                border: 1px solid var(--hd-border);
+                color: var(--hd-text);
+                font: inherit;
+                font-size: 14px;
+                cursor: pointer;
+            }
+            .ring {
+                flex: none;
+                width: 22px;
+                height: 22px;
+                fill: none;
+                stroke-width: 3;
+            }
+            .track {
+                stroke: var(--hd-timer-track);
+            }
+            /* The time left, from twelve o'clock clockwise */
+            .left {
+                stroke: var(--hd-timer);
+                stroke-linecap: round;
+                transform: rotate(-90deg);
+                transform-origin: center;
+                transform-box: fill-box;
+            }
+            .pause {
+                stroke: var(--hd-muted);
+                stroke-width: 2;
+                stroke-linecap: round;
+            }
+            .timer-name {
+                min-width: 0;
+                max-width: 16em;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            .countdown {
+                font-family: var(--hd-font-num);
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+            }
+            .timer-state {
+                color: var(--hd-muted);
+            }
+            /* The last minute */
+            .timer.warn {
+                border-color: var(--hd-warn);
+            }
+            .warn .left {
+                stroke: var(--hd-warn);
+            }
+            .warn .countdown {
+                color: var(--hd-warn-text);
+            }
+            /* Paused: grey, dashed and with a pause sign, not by colour alone */
+            .timer.paused {
+                border: 1px dashed var(--hd-border-strong);
+            }
+            .paused .left {
+                stroke: var(--hd-timer-paused);
+            }
+            .paused .countdown {
+                color: var(--hd-muted);
+            }
+            @media (hover: hover) {
+                .timer:hover {
+                    background-image: linear-gradient(var(--hd-hover), var(--hd-hover));
+                }
+            }
+            .timer:active {
+                background-image: linear-gradient(var(--hd-press), var(--hd-press));
+            }
+
             /* Narrow cards, e.g. on phones: short date, smaller title, one chip */
             @container (max-width: 400px) {
                 header {
@@ -379,6 +561,27 @@ export class HaDashboardHeaderCard extends LitElement {
                     flex-wrap: nowrap;
                     justify-content: flex-end;
                     gap: 6px;
+                }
+                /* One row to swipe through; the padding keeps the focus ring visible */
+                .timers {
+                    flex-wrap: nowrap;
+                    gap: 6px;
+                    margin: 10px -2px 0;
+                    padding: 2px;
+                    overflow-x: auto;
+                    scrollbar-width: none;
+                }
+                .timers::-webkit-scrollbar {
+                    display: none;
+                }
+                .timers li {
+                    flex: none;
+                }
+                .timer {
+                    gap: 8px;
+                    padding: 6px 12px 6px 8px;
+                    border-radius: var(--hd-radius-md);
+                    font-size: 13px;
                 }
                 .chip {
                     padding: 8px 12px;

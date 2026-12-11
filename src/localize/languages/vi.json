@@ -149,5 +149,11 @@
     "editor.exclude_areas": "Bỏ qua các khu vực này",
     "header_card.lights_on_other": "{count} đèn đang bật",
     "header_card.heating_rooms_other": "Đang sưởi ở {count} phòng",
-    "header_card.co2_rooms_other": "CO₂ cao ở {count} phòng"
+    "header_card.co2_rooms_other": "CO₂ cao ở {count} phòng",
+    "header_card.timers": "Hẹn giờ",
+    "header_card.timer_label": "{name}, còn {time}",
+    "header_card.timer_paused_label": "{name}, đã tạm dừng, còn {time}",
+    "header_card.timer_paused": "đã tạm dừng",
+    "editor.timers": "Hẹn giờ",
+    "editor.timers_hint": "Chỉ hiện khi đang chạy hoặc tạm dừng"
 }

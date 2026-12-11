@@ -152,5 +152,11 @@
     "header_card.heating_rooms_one": "Varme på i {count} rom",
     "header_card.heating_rooms_other": "Varme på i {count} rom",
     "header_card.co2_rooms_one": "Høy CO₂ i {count} rom",
-    "header_card.co2_rooms_other": "Høy CO₂ i {count} rom"
+    "header_card.co2_rooms_other": "Høy CO₂ i {count} rom",
+    "header_card.timers": "Tidtakere",
+    "header_card.timer_label": "{name}, {time} igjen",
+    "header_card.timer_paused_label": "{name}, satt på pause, {time} igjen",
+    "header_card.timer_paused": "på pause",
+    "editor.timers": "Tidtakere",
+    "editor.timers_hint": "Vises bare mens de går eller står på pause"
 }

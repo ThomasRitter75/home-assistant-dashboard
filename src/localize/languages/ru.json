@@ -158,5 +158,11 @@
     "header_card.co2_rooms_one": "Повышен CO₂ в {count} комнате",
     "header_card.co2_rooms_few": "Повышен CO₂ в {count} комнатах",
     "header_card.co2_rooms_many": "Повышен CO₂ в {count} комнатах",
-    "header_card.co2_rooms_other": "Повышен CO₂ в {count} комнатах"
+    "header_card.co2_rooms_other": "Повышен CO₂ в {count} комнатах",
+    "header_card.timers": "Таймеры",
+    "header_card.timer_label": "{name}, осталось {time}",
+    "header_card.timer_paused_label": "{name}, на паузе, осталось {time}",
+    "header_card.timer_paused": "на паузе",
+    "editor.timers": "Таймеры",
+    "editor.timers_hint": "Показываются, только пока идут или стоят на паузе"
 }

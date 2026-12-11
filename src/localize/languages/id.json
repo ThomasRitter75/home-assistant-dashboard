@@ -149,5 +149,11 @@
     "editor.exclude_areas": "Abaikan area ini",
     "header_card.lights_on_other": "{count} lampu menyala",
     "header_card.heating_rooms_other": "Pemanas aktif di {count} ruangan",
-    "header_card.co2_rooms_other": "CO₂ tinggi di {count} ruangan"
+    "header_card.co2_rooms_other": "CO₂ tinggi di {count} ruangan",
+    "header_card.timers": "Timer",
+    "header_card.timer_label": "{name}, sisa {time}",
+    "header_card.timer_paused_label": "{name}, dijeda, sisa {time}",
+    "header_card.timer_paused": "dijeda",
+    "editor.timers": "Timer",
+    "editor.timers_hint": "Hanya tampil saat berjalan atau dijeda"
 }

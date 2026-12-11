@@ -155,5 +155,11 @@
     "header_card.heating_rooms_other": "Calefacción activa en {count} habitaciones",
     "header_card.co2_rooms_one": "CO₂ alto en {count} habitación",
     "header_card.co2_rooms_many": "CO₂ alto en {count} habitaciones",
-    "header_card.co2_rooms_other": "CO₂ alto en {count} habitaciones"
+    "header_card.co2_rooms_other": "CO₂ alto en {count} habitaciones",
+    "header_card.timers": "Temporizadores",
+    "header_card.timer_label": "{name}, quedan {time}",
+    "header_card.timer_paused_label": "{name}, en pausa, quedan {time}",
+    "header_card.timer_paused": "en pausa",
+    "editor.timers": "Temporizadores",
+    "editor.timers_hint": "Solo se muestran mientras están en marcha o en pausa"
 }
