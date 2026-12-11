@@ -208,6 +208,49 @@
                     header.append(card);
                 }
                 // The living room has a primary light and extra popup entities
+                // Special functions on hold, to try the badge, ring, menu and confirmation
+                const previewSpecials = [
+                    {
+                        entity: "light.living_room_floor_lamp",
+                        name: "Tea timer",
+                        hold_action: {
+                            action: "perform-action",
+                            perform_action: "timer.start",
+                            target: { entity_id: "timer.tea" },
+                            data: { duration: "00:04:00" },
+                        },
+                    },
+                    {
+                        entity: "fan.living_room",
+                        name: "Timer 20 min",
+                        hold_action: {
+                            action: "perform-action",
+                            perform_action: "timer.start",
+                            target: { entity_id: "timer.airing" },
+                            data: { duration: "00:20:00" },
+                        },
+                    },
+                    {
+                        entity: "fan.living_room",
+                        name: "Night level 25 %",
+                        hold_action: {
+                            action: "perform-action",
+                            perform_action: "fan.set_percentage",
+                            target: { entity_id: "fan.living_room" },
+                            data: { percentage: 25 },
+                        },
+                    },
+                    {
+                        entity: "switch.living_room_coffee_machine",
+                        name: "Preheat",
+                        hold_action: {
+                            action: "perform-action",
+                            perform_action: "script.turn_on",
+                            target: { entity_id: "script.preheat_coffee" },
+                            confirmation: { text: "Preheat the coffee machine now?" },
+                        },
+                    },
+                ];
                 const roomExtras = {
                     living_room: {
                         primary_light: "light.living_room_ceiling",
@@ -223,6 +266,7 @@
                         type: "custom:ha-dashboard-room-card",
                         area,
                         ...roomExtras[area],
+                        ...(area === "living_room" ? { special_actions: previewSpecials } : {}),
                     });
                     card.hass = hass;
                     cards.push(card);
@@ -244,7 +288,11 @@
                 climate.append(climateCard);
                 for (const area of ["living_room", "bedroom", "bathroom"]) {
                     const card = document.createElement("ha-dashboard-device-list-card");
-                    card.setConfig({ type: "custom:ha-dashboard-device-list-card", area });
+                    card.setConfig({
+                        type: "custom:ha-dashboard-device-list-card",
+                        area,
+                        ...(area === "living_room" ? { special_actions: previewSpecials } : {}),
+                    });
                     card.hass = hass;
                     cards.push(card);
                     lights.append(card);

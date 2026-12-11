@@ -10,6 +10,7 @@ import {
 } from "../areas";
 import "./room-card-editor";
 import "./device-list";
+import type { SpecialAction } from "../special-actions";
 import { openMoreInfo, tapHold } from "../actions";
 import { parseColumns, type Columns } from "../editor-helpers";
 import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
@@ -47,6 +48,8 @@ export interface RoomCardConfig {
     /** More entities for the device popup, e.g. switches */
     popup_entities?: string[];
     popup_columns?: Columns;
+    /** Special functions on hold for devices in the popup */
+    special_actions?: SpecialAction[];
     /** Editor only: offer only entities of the area in the pickers; default on */
     area_filter?: boolean;
 }
@@ -583,6 +586,7 @@ export class HaDashboardRoomCard extends LitElement {
                               .hass=${this.hass}
                               .entities=${this.devices}
                               .columns=${columns}
+                              .specialActions=${this.config?.special_actions ?? []}
                           ></ha-dashboard-device-list>
                       </div>`
                     : nothing
