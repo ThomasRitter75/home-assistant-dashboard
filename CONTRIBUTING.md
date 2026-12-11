@@ -16,6 +16,8 @@ The texts live in `src/localize/languages/`, one JSON file per language. English
 
 To fix an existing translation, edit its file and run step 5.
 
+Add new texts next to the texts of the same card, not at the end of the file. Branches that both add texts would otherwise conflict in every language file. For merging such branches, `scripts/merge-i18n.mjs` is a Git merge driver that merges the files key by key; its header explains the one-time setup.
+
 ## Building
 
 You need Node.js 18 or newer.
