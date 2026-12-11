@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, sat på pause, {time} tilbage",
     "header_card.timer_paused": "på pause",
     "editor.timers": "Timere",
-    "editor.timers_hint": "Vises kun, mens de kører eller er sat på pause"
+    "editor.timers_hint": "Timere og apparatsensorer med sluttidspunkt eller resterende tid. Vises kun, mens de kører eller er sat på pause"
 }

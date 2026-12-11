@@ -183,5 +183,5 @@
     "header_card.timer_paused_label": "{name}, pozastavené, zostáva {time}",
     "header_card.timer_paused": "pozastavené",
     "editor.timers": "Časovače",
-    "editor.timers_hint": "Zobrazia sa len, keď bežia alebo sú pozastavené"
+    "editor.timers_hint": "Časovače a senzory zariadení s časom konca alebo zostávajúcim časom. Zobrazia sa len, keď bežia alebo sú pozastavené"
 }

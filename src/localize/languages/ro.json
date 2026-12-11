@@ -180,5 +180,5 @@
     "header_card.timer_paused_label": "{name}, în pauză, mai sunt {time}",
     "header_card.timer_paused": "în pauză",
     "editor.timers": "Temporizatoare",
-    "editor.timers_hint": "Apar doar cât timp rulează sau sunt în pauză"
+    "editor.timers_hint": "Temporizatoare și senzori de aparate cu oră de final sau timp rămas. Apar doar cât timp rulează sau sunt în pauză"
 }

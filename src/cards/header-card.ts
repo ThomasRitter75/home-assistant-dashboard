@@ -3,6 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 import type { HomeAssistant } from "../ha-types";
 import { cardBase, tokens, applyTheme, enablePressedStates } from "../theme";
 import { openMoreInfo } from "../actions";
+import { timerIcon } from "../icons";
 import { formatLongDate, formatTime, t } from "../localize/localize";
 import { co2WarnLevel } from "../climate";
 import {
@@ -37,7 +38,10 @@ export interface HeaderCardConfig {
     co2_threshold?: number;
     exclude_entities?: string[];
     exclude_areas?: string[];
-    /** timer.* entities, shown while they run or are paused */
+    /**
+     * timer.* entities, shown while they run or are paused, and sensors
+     * with device class timestamp or duration, shown while time is left
+     */
     timers?: string[];
 }
 
@@ -268,6 +272,22 @@ export class HaDashboardHeaderCard extends LitElement {
         }
     }
 
+    private renderRing(timer: TimerChip, duration: number) {
+        const left = duration > 0 ? Math.min(1, timer.remaining / duration) : 0;
+        return html`<svg class="ring" viewBox="0 0 22 22" aria-hidden="true">
+            <circle class="track" cx="11" cy="11" r="9"></circle>
+            <circle
+                class="left"
+                cx="11"
+                cy="11"
+                r="9"
+                pathLength="100"
+                stroke-dasharray="${(left * 100).toFixed(1)} 100"
+            ></circle>
+            ${timer.paused ? svg`<path class="pause" d="M9 8v6M13 8v6"></path>` : nothing}
+        </svg>`;
+    }
+
     private renderTimers() {
         const { hass, timers } = this;
         if (!hass || timers.length === 0) {
@@ -277,7 +297,7 @@ export class HaDashboardHeaderCard extends LitElement {
             ${timers.map((timer) => {
                 const time = formatCountdown(timer.remaining);
                 const warn = !timer.paused && timer.remaining <= timerWarnSeconds * 1000;
-                const left = timer.duration > 0 ? Math.min(1, timer.remaining / timer.duration) : 0;
+                const { duration } = timer;
                 const label = t(
                     hass,
                     timer.paused ? "header_card.timer_paused_label" : "header_card.timer_label",
@@ -290,18 +310,14 @@ export class HaDashboardHeaderCard extends LitElement {
                         aria-label=${label}
                         @click=${() => openMoreInfo(this, timer.entityId)}
                     >
-                        <svg class="ring" viewBox="0 0 22 22" aria-hidden="true">
-                            <circle class="track" cx="11" cy="11" r="9"></circle>
-                            <circle
-                                class="left"
-                                cx="11"
-                                cy="11"
-                                r="9"
-                                pathLength="100"
-                                stroke-dasharray="${(left * 100).toFixed(1)} 100"
-                            ></circle>
-                            ${timer.paused ? svg`<path class="pause" d="M9 8v6M13 8v6"></path>` : nothing}
-                        </svg>
+                        ${
+                            duration === undefined
+                                ? // A device sensor knows its end but not its start: a stopwatch, no ring
+                                  html`<svg class="ring" viewBox="0 0 24 24" aria-hidden="true">
+                                      <path class="watch" d=${timerIcon}></path>
+                                  </svg>`
+                                : this.renderRing(timer, duration)
+                        }
                         <span class="timer-name">${timer.name}</span>
                         <span class="countdown">${time}</span>
                         ${
@@ -477,6 +493,15 @@ export class HaDashboardHeaderCard extends LitElement {
                 transform: rotate(-90deg);
                 transform-origin: center;
                 transform-box: fill-box;
+            }
+            .watch {
+                stroke: var(--hd-timer);
+                stroke-width: 2;
+                stroke-linecap: round;
+                stroke-linejoin: round;
+            }
+            .warn .watch {
+                stroke: var(--hd-warn);
             }
             .pause {
                 stroke: var(--hd-muted);

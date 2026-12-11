@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, paused, {time} left",
     "header_card.timer_paused": "paused",
     "editor.timers": "Timers",
-    "editor.timers_hint": "Shown only while they run or are paused"
+    "editor.timers_hint": "Timers and device sensors with an end time or time left. Shown only while they run or are paused"
 }

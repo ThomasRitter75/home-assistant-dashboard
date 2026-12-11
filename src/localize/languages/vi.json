@@ -174,5 +174,5 @@
     "header_card.timer_paused_label": "{name}, đã tạm dừng, còn {time}",
     "header_card.timer_paused": "đã tạm dừng",
     "editor.timers": "Hẹn giờ",
-    "editor.timers_hint": "Chỉ hiện khi đang chạy hoặc tạm dừng"
+    "editor.timers_hint": "Hẹn giờ và cảm biến thiết bị có giờ kết thúc hoặc thời gian còn lại. Chỉ hiện khi đang chạy hoặc tạm dừng"
 }

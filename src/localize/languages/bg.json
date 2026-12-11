@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, на пауза, остават {time}",
     "header_card.timer_paused": "на пауза",
     "editor.timers": "Таймери",
-    "editor.timers_hint": "Показват се само докато вървят или са на пауза"
+    "editor.timers_hint": "Таймери и сензори на уреди с краен час или оставащо време. Показват се само докато вървят или са на пауза"
 }

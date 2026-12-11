@@ -255,19 +255,20 @@ The top of your dashboard: date and time, a title and status chips for the whole
 On phones only the first chip is shown. A chip with nothing to report is not shown at all.
 
 - **Timers:** pick `timer` entities in the editor. While one runs or is paused, it appears below the header as a chip with its name, a countdown and a ring for the time left. The one that ends next comes first; paused timers come last, grey, with a pause sign. In its last minute a timer turns orange. A finished timer disappears. Tap a timer to open Home Assistant's dialog for it, where you can pause, cancel or finish it. On phones the timers form one row you can swipe.
+- **Remaining time of appliances:** the same field also takes sensors that tell when a washing machine, dryer or dishwasher is done. A sensor with the device class `timestamp` holds the time the program ends; one with the device class `duration` holds the time left, in seconds, minutes or hours. The chip counts down to the end and disappears when the program is over or the sensor is `unknown` or `unavailable`. It is sorted in with the timers and turns orange in its last minute, too. Such a sensor does not know how long the program runs in total, so the chip shows a stopwatch instead of a ring. If the sensor's name starts with the name of its device, for example "Washer-dryer Remaining time", the chip shows only the device name. Tap the chip to open the sensor's dialog.
 
 Add it with **Home: Header**. In a sections dashboard, make its section span the full width so the header runs across the page.
 
-| Option             | Type               | Default                  | Description                                                                     |
-| ------------------ | ------------------ | ------------------------ | ------------------------------------------------------------------------------- |
-| `title`            | string             | "Home" in your language  | Title                                                                           |
-| `show_date`        | boolean            | `true`                   | Show the date                                                                   |
-| `show_clock`       | boolean            | `true`                   | Show the time                                                                   |
-| `chips`            | list               | `[co2, heating, lights]` | Which chips may appear: `lights`, `heating`, `co2`                              |
-| `co2_threshold`    | number             | `900`                    | CO₂ in ppm above which a room counts as elevated. Values below 400 are ignored. |
-| `exclude_entities` | list of entity IDs | none                     | Entities to leave out, for example a light group                                |
-| `exclude_areas`    | list of area IDs   | none                     | Areas to leave out completely                                                   |
-| `timers`           | list of entity IDs | none                     | `timer` entities to show while they run or are paused                           |
+| Option             | Type               | Default                  | Description                                                                                                                                   |
+| ------------------ | ------------------ | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`            | string             | "Home" in your language  | Title                                                                                                                                         |
+| `show_date`        | boolean            | `true`                   | Show the date                                                                                                                                 |
+| `show_clock`       | boolean            | `true`                   | Show the time                                                                                                                                 |
+| `chips`            | list               | `[co2, heating, lights]` | Which chips may appear: `lights`, `heating`, `co2`                                                                                            |
+| `co2_threshold`    | number             | `900`                    | CO₂ in ppm above which a room counts as elevated. Values below 400 are ignored.                                                               |
+| `exclude_entities` | list of entity IDs | none                     | Entities to leave out, for example a light group                                                                                              |
+| `exclude_areas`    | list of area IDs   | none                     | Areas to leave out completely                                                                                                                 |
+| `timers`           | list of entity IDs | none                     | `timer` entities to show while they run or are paused, and sensors with the device class `timestamp` or `duration` to show while time is left |
 
 ```yaml
 type: custom:ha-dashboard-header-card
@@ -275,6 +276,7 @@ chips: [co2, heating]
 timers:
     - timer.kitchen
     - timer.laundry
+    - sensor.washer_dryer_remaining_time
 ```
 
 ## Dark mode

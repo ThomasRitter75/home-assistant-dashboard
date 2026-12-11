@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, pausiert, noch {time}",
     "header_card.timer_paused": "pausiert",
     "editor.timers": "Timer",
-    "editor.timers_hint": "Erscheinen nur, solange sie laufen oder pausiert sind"
+    "editor.timers_hint": "Timer und Gerätesensoren mit Endzeit oder Restzeit. Erscheinen nur, solange sie laufen oder pausiert sind"
 }

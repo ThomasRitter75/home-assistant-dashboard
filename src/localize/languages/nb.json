@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, satt på pause, {time} igjen",
     "header_card.timer_paused": "på pause",
     "editor.timers": "Tidtakere",
-    "editor.timers_hint": "Vises bare mens de går eller står på pause"
+    "editor.timers_hint": "Tidtakere og apparatsensorer med sluttid eller gjenstående tid. Vises bare mens de går eller står på pause"
 }

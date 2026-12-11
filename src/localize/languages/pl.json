@@ -183,5 +183,5 @@
     "header_card.timer_paused_label": "{name}, wstrzymany, zostało {time}",
     "header_card.timer_paused": "wstrzymany",
     "editor.timers": "Minutniki",
-    "editor.timers_hint": "Widoczne tylko, gdy odliczają lub są wstrzymane"
+    "editor.timers_hint": "Minutniki i czujniki urządzeń z godziną zakończenia lub pozostałym czasem. Widoczne tylko, gdy odliczają lub są wstrzymane"
 }

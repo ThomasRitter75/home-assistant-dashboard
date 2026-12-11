@@ -374,6 +374,40 @@ export function mockHass(language = "en", onChange = () => {}, { dark = false } 
     addTimer("timer.laundry", "Hang up the laundry", 60 * minute, 38 * minute + 20 * 1000);
     addTimer("timer.oven", "Oven", 20 * minute, 20 * minute, "idle");
 
+    // Remaining time of appliances: a washer-dryer whose sensor holds the end
+    // time, a dishwasher whose sensor holds the minutes left (both named
+    // after their device, so the chips show the device name), and a dryer
+    // with nothing running (not shown)
+    areas.kitchen = { area_id: "kitchen", name: "Kitchen" };
+    function addAppliance(entityId, deviceName, state, attributes, changed = Date.now()) {
+        const deviceId = `device_${entityId.split(".")[1]}`;
+        devices[deviceId] = { id: deviceId, area_id: "kitchen", name: deviceName };
+        states[entityId] = {
+            ...entityState(entityId, state, {
+                friendly_name: `${deviceName} Remaining time`,
+                ...attributes,
+            }),
+            last_changed: new Date(changed).toISOString(),
+        };
+        entities[entityId] = { entity_id: entityId, device_id: deviceId };
+    }
+    addAppliance(
+        "sensor.washer_dryer_remaining_time",
+        "Washer-dryer",
+        new Date(Date.now() + 7 * minute + 30 * 1000).toISOString(),
+        { device_class: "timestamp" },
+    );
+    addAppliance(
+        "sensor.dishwasher_remaining_time",
+        "Dishwasher",
+        "42",
+        { device_class: "duration", unit_of_measurement: "min" },
+        Date.now() - 20 * 1000,
+    );
+    addAppliance("sensor.dryer_remaining_time", "Dryer", "unknown", {
+        device_class: "timestamp",
+    });
+
     // Area without sensors: the card picker must not suggest it
     areas.hallway = { area_id: "hallway", name: "Hallway" };
 

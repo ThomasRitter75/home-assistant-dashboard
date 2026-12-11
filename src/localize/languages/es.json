@@ -180,5 +180,5 @@
     "header_card.timer_paused_label": "{name}, en pausa, quedan {time}",
     "header_card.timer_paused": "en pausa",
     "editor.timers": "Temporizadores",
-    "editor.timers_hint": "Solo se muestran mientras están en marcha o en pausa"
+    "editor.timers_hint": "Temporizadores y sensores de aparatos con hora de fin o tiempo restante. Solo se muestran mientras están en marcha o en pausa"
 }

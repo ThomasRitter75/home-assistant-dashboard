@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, duraklatıldı, {time} kaldı",
     "header_card.timer_paused": "duraklatıldı",
     "editor.timers": "Zamanlayıcılar",
-    "editor.timers_hint": "Yalnızca çalışırken veya duraklatılmışken gösterilir"
+    "editor.timers_hint": "Zamanlayıcılar ve bitiş zamanı ya da kalan süresi olan cihaz sensörleri. Yalnızca çalışırken veya duraklatılmışken gösterilir"
 }

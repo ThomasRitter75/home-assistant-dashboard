@@ -177,5 +177,5 @@
     "header_card.timer_paused_label": "{name}, gepauzeerd, nog {time}",
     "header_card.timer_paused": "gepauzeerd",
     "editor.timers": "Timers",
-    "editor.timers_hint": "Alleen zichtbaar zolang ze lopen of gepauzeerd zijn"
+    "editor.timers_hint": "Timers en apparaatsensoren met een eindtijd of resterende tijd. Alleen zichtbaar zolang ze lopen of gepauzeerd zijn"
 }
